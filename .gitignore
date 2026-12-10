@@ -1,0 +1,19 @@
+# Dependencies
+outreach-ui/node_modules/
+node_modules/
+
+# Secrets & Local Config
+Data.json
+outreach-ui/config.json
+config.json
+.env
+.env.*
+
+# Client Outreach Data & Logs
+ClientData/
+*.log
+
+# OS / Editor
+.claude/
+.DS_Store
+Thumbs.db

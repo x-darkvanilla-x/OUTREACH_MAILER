@@ -1,0 +1,42 @@
+{
+  "owner": {
+    "name": "Your Name",
+    "phone": "+1 000 000 0000",
+    "whatsapp": "+1 000 000 0000",
+    "email": "you@example.com",
+    "role": "Web Developer & Conversion Optimization",
+    "brandName": "Your Agency"
+  },
+  "portfolio": {
+    "website": "https://yourportfolio.com",
+    "summary": "Building fast, mobile-first websites designed for conversions.",
+    "caseStudies": [],
+    "services": [
+      "Mobile-first first-screen redesign",
+      "High-performance responsive web interfaces",
+      "Tap-to-call & lead capture optimization",
+      "Local SEO & speed optimization"
+    ],
+    "freeOffer": "free first-screen audit"
+  },
+  "niches": [
+    "cafe",
+    "gym",
+    "restaurant",
+    "lawyer",
+    "coffee shop",
+    "retail store",
+    "beauty salon",
+    "tour operator",
+    "event venue",
+    "accounting firm",
+    "IT service provider",
+    "real estate agency",
+    "coaching center",
+    "pet grooming"
+  ],
+  "signature": {
+    "emailClosing": "Your Name\n+1 000 000 0000\nyou@example.com\nhttps://yourportfolio.com",
+    "whatsappClosing": "My WhatsApp number: +1 000 000 0000 | Portfolio: https://yourportfolio.com"
+  }
+}

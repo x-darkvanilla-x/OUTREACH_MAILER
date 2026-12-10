@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outreach Mailer</title>
+  <style>
+    :root {
+      --bg-grad: radial-gradient(circle at 20% 20%, #0b4d34 0%, #053322 55%, #032216 100%);
+      --panel: #ffffff;
+      --border: #e5e7eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --emerald: #1b7f5a;
+      --emerald-hover: #146346;
+      --red: #dc2626;
+      --amber: #b45309;
+    }
+    * {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* 2-Column 30-70 Desktop Grid */
+    .layout {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      body { height: 100vh; overflow: hidden; }
+      .layout { grid-template-columns: 30fr 70fr; height: 100vh; align-items: stretch; }
+      .sidebar { overflow-y: auto; }
+      .main-pane { height: 100%; }
+      .compose-window { height: 100%; }
+    }
+
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .side-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+    .pill.dry { background: #fef3c7; color: var(--amber); border: 1px solid #fcd34d; }
+    .pill.live { background: #d1fae5; color: var(--emerald); border: 1px solid #6ee7b7; }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input, button {
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 10px;
+    }
+    select { width: 100%; }
+    button { cursor: pointer; font-weight: 500; transition: 0.15s ease; }
+    button:hover { background: #f3f4f6; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row button { flex: 1; }
+    .btn-sm { padding: 3px 9px; font-size: 12px; border-radius: 6px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #f1f3f5;
+    }
+    .stats-grid b { color: var(--text); }
+    .folder-path { font-size: 11px; color: var(--muted); word-break: break-all; }
+
+    /* Brand / Prospect Info Card */
+    .prospect-title { font-size: 18px; font-weight: 700; margin: 0; }
+    .prospect-sub { font-size: 12.5px; color: var(--muted); }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #f3f4f6; color: var(--muted); }
+    .badge.hot { background: #fee2e2; color: var(--red); }
+    .badge.warm { background: #fef3c7; color: var(--amber); }
+    .badge.mx-ok { background: #d1fae5; color: var(--emerald); }
+    .badge.mx-bad { background: #fee2e2; color: var(--red); }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 6px 0;
+      border-bottom: 1px solid #f3f4f6;
+      word-break: break-word;
+    }
+    .contact-item:last-of-type { border-bottom: none; }
+    a { color: var(--emerald); text-decoration: none; font-weight: 500; font-size: 12.5px; word-break: break-all; }
+    a:hover { text-decoration: underline; }
+    .ui-strip {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+      background: #f9fafb;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #f1f3f5;
+    }
+
+    /* Right 70% Compose Pane */
+    .main-pane { display: flex; flex-direction: column; }
+    .compose-window {
+      background: var(--panel);
+      border-radius: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .window-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 13px 20px;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .traffic-lights { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+    .dot.red { background: #ff5f57; }
+    .dot.yellow { background: #febc2e; }
+    .dot.green { background: #28c840; }
+    .window-title { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
+    .window-right { display: flex; justify-content: flex-end; gap: 6px; }
+    .mode-tab {
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      padding: 4px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .mode-tab.active { background: #e6f4ee; color: var(--emerald); border-color: #a7f3d0; font-weight: 600; }
+
+    .compose-field {
+      display: flex;
+      align-items: center;
+      padding: 4px 22px;
+      border-bottom: 1px solid #f1f3f5;
+      min-height: 44px;
+      gap: 10px;
+    }
+    .compose-field label { font-size: 13.5px; color: var(--muted); min-width: 52px; }
+    .compose-field input.subject-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 7px 0;
+      font-size: 14px;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text);
+    }
+    .chip-input-wrap {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    .chip-input-wrap input {
+      flex: 1;
+      min-width: 170px;
+      border: none;
+      outline: none;
+      padding: 4px 0;
+      font-size: 13.5px;
+      background: transparent;
+    }
+    .email-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .email-chip button {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .email-chip button:hover { color: var(--red); background: transparent; }
+    .cc-bcc { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; }
+    .cc-bcc span { cursor: pointer; }
+    .cc-bcc span:hover { text-decoration: underline; color: var(--text); }
+
+    .compose-body { padding: 18px 24px 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .rich-editor {
+      flex: 1;
+      outline: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #1f2937;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: text;
+    }
+    .rich-editor a { color: #0b57d0; text-decoration: underline; font-size: inherit; cursor: pointer; }
+
+    .attachments-bar {
+      padding: 6px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-top: 1px solid #f1f3f5;
+      background: #fafafa;
+    }
+    .att-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+    }
+    .att-chip button { border: none; padding: 0 2px; color: var(--muted); background: transparent; }
+    .att-chip button:hover { color: var(--red); background: transparent; }
+
+    .compose-footer {
+      padding: 12px 22px 15px;
+      border-top: 1px solid #f1f3f5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-tools { display: flex; align-items: center; gap: 6px; }
+    .tool-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .tool-btn:hover { background: #f3f4f6; color: var(--text); }
+    .footer-actions { display: flex; align-items: center; gap: 8px; }
+    .btn-dont-send {
+      background: #fff;
+      color: var(--red);
+      border: 1px solid #fecaca;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .btn-dont-send:hover { background: #fef2f2; }
+    .btn-draft {
+      background: #fff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 8px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .btn-draft:hover { background: #f9fafb; }
+    .btn-send {
+      background: var(--emerald);
+      color: #fff;
+      border: 1px solid var(--emerald);
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-send:hover { background: var(--emerald-hover); }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+      display: none;
+      z-index: 50;
+    }
+    .toast.show { display: block; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 460px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    }
+    .modal h3 { margin: 0 0 4px; }
+    .modal label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .modal .row-check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 13px; }
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      background: var(--panel);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-card">
+        <div class="brand-row">
+          <span class="brand">Outreach Mailer</span>
+          <span id="modePill" class="pill dry">DRY RUN</span>
+        </div>
+
+        <div class="field-group">
+          <label>CSV File</label>
+          <select id="fileSelect" title="Select CSV from ClientData"></select>
+        </div>
+
+        <div class="field-group">
+          <label>View Filter</label>
+          <select id="viewFilter" title="Filter prospects">
+            <option value="remaining">Remaining</option>
+            <option value="draft">Drafts</option>
+            <option value="sent">Sent</option>
+            <option value="dont_send">Don't send</option>
+            <option value="all">All</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button id="refreshFilesBtn">Rescan</button>
+          <button id="settingsBtn">Settings</button>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+        <div class="folder-path" id="folderText"></div>
+      </div>
+
+      <div class="side-card" id="prospectSidebar"></div>
+    </aside>
+
+    <section class="main-pane" id="composeStage"></section>
+  </div>
+
+  <input type="file" id="attachFileInput" multiple style="display:none;" />
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3>Gmail &amp; Folder Settings</h3>
+      <label>ClientData Folder Path
+        <input id="cfgDir" type="text" placeholder="./ClientData" />
+      </label>
+      <label>Sender Name
+        <input id="cfgName" type="text" placeholder="Your Name" />
+      </label>
+      <label>Gmail Address
+        <input id="cfgUser" type="email" placeholder="you@gmail.com" />
+      </label>
+      <label>Google App Password (16 chars, leave blank to keep existing)
+        <input id="cfgPass" type="password" placeholder="xxxx xxxx xxxx xxxx" />
+      </label>
+      <label class="row-check">
+        <input id="cfgDryRun" type="checkbox" />
+        <span>Dry-Run Mode (test without sending real emails)</span>
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button id="closeSettingsBtn">Cancel</button>
+        <button id="saveSettingsBtn" class="btn-send">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allProspects = [];
+    let queue = [];
+    let currentIdx = 0;
+    let activeTab = 'email';
+    let currentFile = '';
+    let configState = {};
+    let showCc = false;
+    let showBcc = false;
+    let toList = [];
+    let ccList = [];
+    let bccList = [];
+    let attachments = [];
+
+    const toastEl = document.getElementById('toast');
+    function showToast(msg, ms = 2600) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), ms);
+    }
+
+    async function copyText(txt, label) {
+      if (!txt || txt === 'not listed') return showToast(`No ${label} listed`);
+      await navigator.clipboard.writeText(txt);
+      showToast(`Copied ${label}: ${txt}`);
+    }
+
+    async function loadConfig() {
+      const res = await fetch('/api/config');
+      configState = await res.json();
+      const pill = document.getElementById('modePill');
+      if (configState.dryRun) {
+        pill.textContent = 'DRY RUN';
+        pill.className = 'pill dry';
+      } else {
+        pill.textContent = 'LIVE SMTP';
+        pill.className = 'pill live';
+      }
+      document.getElementById('folderText').textContent = configState.clientDataDir || '';
+    }
+
+    async function loadFiles(preserveSelection = true) {
+      const res = await fetch('/api/files');
+      const data = await res.json();
+      const sel = document.getElementById('fileSelect');
+      const prev = sel.value;
+      sel.innerHTML = '';
+      if (!data.files.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No CSV files found';
+        sel.appendChild(opt);
+        allProspects = [];
+        rebuildQueue();
+        return;
+      }
+      data.files.forEach((f) => {
+        const opt = document.createElement('option');
+        opt.value = f.path;
+        opt.textContent = `${f.folder} / ${f.name}`;
+        sel.appendChild(opt);
+      });
+      if (preserveSelection && prev && data.files.some((f) => f.path === prev)) {
+        sel.value = prev;
+      }
+      currentFile = sel.value;
+      await loadProspects(currentFile);
+    }
+
+    async function loadProspects(filePath) {
+      if (!filePath) return;
+      const res = await fetch(`/api/prospects?file=${encodeURIComponent(filePath)}`);
+      const data = await res.json();
+      allProspects = data.prospects || [];
+      rebuildQueue();
+    }
+
+    function parseEmailList(str) {
+      return String(str || '').split(',').map((s) => s.trim()).filter((e) => e && e.includes('@'));
+    }
+
+    function initProspectComposeState() {
+      const p = queue[currentIdx];
+      showCc = false;
+      showBcc = false;
+      attachments = [];
+      toList = p ? parseEmailList(p.emailClean) : [];
+      ccList = [];
+      bccList = [];
+    }
+
+    function rebuildQueue() {
+      const filter = document.getElementById('viewFilter').value;
+      if (filter === 'remaining') {
+        queue = allProspects.filter((p) => !p.historyStatus);
+      } else if (filter === 'draft') {
+        queue = allProspects.filter((p) => p.historyStatus === 'draft');
+      } else if (filter === 'sent') {
+        queue = allProspects.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent');
+      } else if (filter === 'dont_send') {
+        queue = allProspects.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped');
+      } else {
+        queue = [...allProspects];
+      }
+      currentIdx = 0;
+      initProspectComposeState();
+      renderStats();
+      renderView();
+    }
+
+    function renderStats() {
+      const total = allProspects.length;
+      const sent = allProspects.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent').length;
+      const drafts = allProspects.filter((p) => p.historyStatus === 'draft').length;
+      const dontSend = allProspects.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped').length;
+      const remaining = allProspects.filter((p) => !p.historyStatus).length;
+      document.getElementById('statsGrid').innerHTML = `
+        <div>Total: <b>${total}</b></div>
+        <div>Remaining: <b>${remaining}</b></div>
+        <div>Drafts: <b>${drafts}</b></div>
+        <div>Sent: <b>${sent}</b></div>
+        <div>Don't send: <b>${dontSend}</b></div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function linkifyHtml(str) {
+      return escapeHtml(str).replace(/(https?:\/\/[^\s<)]+)/g, (url) => {
+        const clean = url.replace(/[.,;!?)]+$/, '');
+        const trail = url.slice(clean.length);
+        return `<a href="${clean}" target="_blank" rel="noopener">${clean}</a>${trail}`;
+      });
+    }
+
+    function renderChipField(containerId, list, placeholder, onUpdate) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      list.forEach((email, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'email-chip';
+        chip.innerHTML = `<span>${escapeHtml(email)}</span><button type="button" title="Remove">&times;</button>`;
+        chip.querySelector('button').onclick = () => {
+          list.splice(idx, 1);
+          renderChipField(containerId, list, placeholder, onUpdate);
+          if (onUpdate) onUpdate();
+        };
+        wrap.appendChild(chip);
+      });
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = list.length ? 'Add another email + Enter' : placeholder;
+      const commit = () => {
+        const parts = parseEmailList(inp.value);
+        if (parts.length) {
+          parts.forEach((e) => { if (!list.includes(e)) list.push(e); });
+          inp.value = '';
+          renderChipField(containerId, list, placeholder, onUpdate);
+          if (onUpdate) onUpdate();
+        }
+      };
+      inp.addEventListener('keydown', (e) => {
+        if (['Enter', ',', 'Tab'].includes(e.key) && inp.value.trim()) {
+          e.preventDefault();
+          commit();
+        } else if (e.key === 'Backspace' && !inp.value && list.length) {
+          list.pop();
+          renderChipField(containerId, list, placeholder, onUpdate);
+          if (onUpdate) onUpdate();
+        }
+      });
+      inp.addEventListener('blur', commit);
+      wrap.appendChild(inp);
+    }
+
+    function updateSendButtonState() {
+      const btn = document.getElementById('sendBtn');
+      if (!btn) return;
+      if (activeTab === 'wa') {
+        btn.disabled = false;
+        btn.textContent = 'Copy WhatsApp';
+        return;
+      }
+      const hasEmail = toList.length > 0;
+      btn.disabled = !hasEmail;
+      const sendIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+      btn.innerHTML = hasEmail ? (configState.dryRun ? `${sendIcon} Send (Dry Run)` : `${sendIcon} Send`) : 'No Email';
+    }
+
+    function renderAttachments() {
+      const bar = document.getElementById('attachmentsBar');
+      if (!bar) return;
+      if (!attachments.length) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      bar.style.display = 'flex';
+      bar.innerHTML = '';
+      attachments.forEach((att, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'att-chip';
+        chip.innerHTML = `<span>&#128206; ${escapeHtml(att.filename)}</span><button type="button">&times;</button>`;
+        chip.querySelector('button').onclick = () => {
+          attachments.splice(idx, 1);
+          renderAttachments();
+        };
+        bar.appendChild(chip);
+      });
+    }
+
+    function renderView() {
+      const side = document.getElementById('prospectSidebar');
+      const stage = document.getElementById('composeStage');
+
+      if (!queue.length || currentIdx >= queue.length) {
+        side.innerHTML = `<div class="prospect-sub">No active prospect selected.</div>`;
+        stage.innerHTML = `
+          <div class="empty-state">
+            <h2>No prospects in this view</h2>
+            <p style="color:var(--muted);">Switch the filter on the left (Remaining / Drafts / Sent / Don't send) or pick another CSV file.</p>
+            <button id="resetFileBtn" class="btn-draft" style="margin-top:10px;">Reset History for This File</button>
+          </div>`;
+        const rb = document.getElementById('resetFileBtn');
+        if (rb) rb.onclick = async () => {
+          await fetch('/api/reset-history', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keys: allProspects.map((p) => p.key) }),
+          });
+          await loadProspects(currentFile);
+          showToast('History cleared for this CSV');
+        };
+        return;
+      }
+
+      const p = queue[currentIdx];
+      const tierCls = (p.tier || '').toLowerCase() === 'hot' ? 'hot' : 'warm';
+      const mxCls = p.mxStatus.includes('Active MX') ? 'mx-ok' : (p.mxStatus.includes('Dead') ? 'mx-bad' : '');
+
+      side.innerHTML = `
+        <div>
+          <h2 class="prospect-title">${escapeHtml(p.name)}</h2>
+          <div class="prospect-sub">${escapeHtml(p.niche)} · ${escapeHtml(p.city)}, ${escapeHtml(p.region)} · ${currentIdx + 1}/${queue.length}</div>
+        </div>
+        <div class="badges">
+          ${p.historyStatus ? `<span class="badge">${escapeHtml(p.historyStatus)}</span>` : ''}
+          <span class="badge ${tierCls}">${escapeHtml(p.tier)} (${escapeHtml(p.score)})</span>
+          <span class="badge">${escapeHtml(p.issueCase)}</span>
+          <span class="badge ${mxCls}">${escapeHtml(p.mxStatus)}</span>
+        </div>
+        <div>
+          <div class="contact-item">
+            <span><b>Email:</b> ${escapeHtml(p.emailRaw)}</span>
+            <button class="btn-sm" id="copyEmailBtn">Copy</button>
+          </div>
+          <div class="contact-item">
+            <span><b>Phone:</b> ${escapeHtml(p.phone)}</span>
+            <button class="btn-sm" id="copyPhoneBtn">Copy</button>
+          </div>
+          <div class="contact-item">
+            <a href="${escapeHtml(p.website)}" target="_blank" rel="noopener">${escapeHtml(p.website)} &nearr;</a>
+          </div>
+        </div>
+        <div class="ui-strip"><b>UI &amp; Style:</b><br/>${escapeHtml(p.uiStyleNotes)}<br/><b>Load:</b> ${escapeHtml(p.loadTimeMs)}ms</div>
+      `;
+
+      stage.innerHTML = `
+        <div class="compose-window">
+          <div class="window-bar">
+            <div class="traffic-lights">
+              <span class="dot red"></span>
+              <span class="dot yellow"></span>
+              <span class="dot green"></span>
+            </div>
+            <div class="window-title">New message</div>
+            <div class="window-right">
+              <button class="mode-tab ${activeTab === 'email' ? 'active' : ''}" id="tabEmail">Email</button>
+              <button class="mode-tab ${activeTab === 'wa' ? 'active' : ''}" id="tabWa">WhatsApp</button>
+            </div>
+          </div>
+
+          <div id="composeBody" style="display:flex;flex-direction:column;flex:1;overflow:hidden;"></div>
+          <div class="attachments-bar" id="attachmentsBar" style="display:none;"></div>
+
+          <div class="compose-footer">
+            <div class="footer-tools">
+              <button type="button" class="tool-btn" id="attachBtn" title="Attach files">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="linkBtn" title="Insert link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </button>
+              <button type="button" class="tool-btn" id="boldBtn" title="Bold selected text" style="font-weight:700;font-size:15px;">B</button>
+            </div>
+            <div class="footer-actions">
+              <button class="btn-draft" id="prevBtn" title="Previous prospect (no status change)" ${currentIdx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>&larr; Prev</button>
+              <button class="btn-draft" id="nextBtn" title="Next prospect (no status change)" ${currentIdx >= queue.length - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>Next &rarr;</button>
+              <button class="btn-dont-send" id="dontSendBtn">Don't send</button>
+              <button class="btn-draft" id="draftBtn">Draft</button>
+              <button class="btn-send" id="sendBtn"></button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const composeBody = document.getElementById('composeBody');
+      if (activeTab === 'email') {
+        composeBody.innerHTML = `
+          <div class="compose-field">
+            <label>To</label>
+            <div class="chip-input-wrap" id="toChips"></div>
+            <div class="cc-bcc">
+              <span id="toggleCcBtn">Cc</span>
+              <span id="toggleBccBtn">Bcc</span>
+            </div>
+          </div>
+          <div class="compose-field" id="ccRow" style="display:${showCc ? 'flex' : 'none'};">
+            <label>Cc</label>
+            <div class="chip-input-wrap" id="ccChips"></div>
+          </div>
+          <div class="compose-field" id="bccRow" style="display:${showBcc ? 'flex' : 'none'};">
+            <label>Bcc</label>
+            <div class="chip-input-wrap" id="bccChips"></div>
+          </div>
+          <div class="compose-field">
+            <label>Subject</label>
+            <input id="editSubject" class="subject-input" type="text" value="${escapeHtml(p.subject)}" placeholder="Subject" />
+          </div>
+          <div class="compose-body">
+            <div class="rich-editor" id="richBody" contenteditable="true" spellcheck="true">${linkifyHtml(p.body)}</div>
+          </div>`;
+
+        renderChipField('toChips', toList, 'Type email + Enter (supports multiple)', updateSendButtonState);
+        renderChipField('ccChips', ccList, 'Add Cc + Enter');
+        renderChipField('bccChips', bccList, 'Add Bcc + Enter');
+        document.getElementById('toggleCcBtn').onclick = () => {
+          showCc = !showCc;
+          document.getElementById('ccRow').style.display = showCc ? 'flex' : 'none';
+        };
+        document.getElementById('toggleBccBtn').onclick = () => {
+          showBcc = !showBcc;
+          document.getElementById('bccRow').style.display = showBcc ? 'flex' : 'none';
+        };
+      } else {
+        composeBody.innerHTML = `
+          <div class="compose-field">
+            <label>Phone</label>
+            <input type="text" readonly value="${escapeHtml(p.phone)}" style="flex:1;border:none;outline:none;background:transparent;" />
+          </div>
+          <div class="compose-body">
+            <div class="rich-editor" id="richWa" contenteditable="true" spellcheck="true">${linkifyHtml(p.whatsappPitch)}</div>
+          </div>`;
+      }
+
+      // Open links on click inside rich-editor without blocking text editing
+      const ed = document.getElementById(activeTab === 'email' ? 'richBody' : 'richWa');
+      if (ed) {
+        ed.addEventListener('click', (e) => {
+          if (e.target.tagName === 'A' && e.target.href) {
+            e.preventDefault();
+            window.open(e.target.href, '_blank', 'noopener');
+          }
+        });
+      }
+
+      renderAttachments();
+      updateSendButtonState();
+
+      document.getElementById('copyEmailBtn').onclick = () => copyText(p.emailClean || p.emailRaw, 'Email');
+      document.getElementById('copyPhoneBtn').onclick = () => copyText(p.phone, 'Phone');
+      document.getElementById('tabEmail').onclick = () => { activeTab = 'email'; renderView(); };
+      document.getElementById('tabWa').onclick = () => { activeTab = 'wa'; renderView(); };
+
+      // Bottom Toolbar Buttons
+      document.getElementById('attachBtn').onclick = () => document.getElementById('attachFileInput').click();
+      document.getElementById('boldBtn').onclick = () => {
+        if (ed) ed.focus();
+        document.execCommand('bold', false, null);
+      };
+      document.getElementById('linkBtn').onclick = () => {
+        if (!ed) return;
+        const sel = window.getSelection();
+        const url = prompt('Enter URL (e.g. https://yourportfolio.com):', 'https://');
+        if (!url || !url.startsWith('http')) return;
+        ed.focus();
+        if (sel && sel.toString().trim()) {
+          document.execCommand('createLink', false, url);
+        } else {
+          document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>`);
+        }
+      };
+
+      document.getElementById('prevBtn').onclick = () => {
+        if (currentIdx > 0) {
+          currentIdx--;
+          initProspectComposeState();
+          renderView();
+        }
+      };
+      document.getElementById('nextBtn').onclick = () => {
+        if (currentIdx < queue.length - 1) {
+          currentIdx++;
+          initProspectComposeState();
+          renderView();
+        }
+      };
+      document.getElementById('dontSendBtn').onclick = () => handleDontSend(p);
+      document.getElementById('draftBtn').onclick = () => handleDraft(p);
+      document.getElementById('sendBtn').onclick = () => {
+        if (activeTab === 'wa') {
+          const waText = document.getElementById('richWa')?.innerText ?? p.whatsappPitch;
+          copyText(waText, 'WhatsApp Pitch');
+        } else {
+          handleSend(p);
+        }
+      };
+    }
+
+    document.getElementById('attachFileInput').onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      for (const file of files) {
+        const b64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+          reader.readAsDataURL(file);
+        });
+        attachments.push({ filename: file.name, content: b64 });
+      }
+      e.target.value = '';
+      renderAttachments();
+      showToast(`Attached ${files.length} file(s)`);
+    };
+
+    async function handleDontSend(p) {
+      await fetch('/api/skip', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: p.key, name: p.name }),
+      });
+      p.historyStatus = 'dont_send';
+      showToast(`Marked "Don't send" for ${p.name}`);
+      advance();
+    }
+
+    async function handleDraft(p) {
+      const subject = (document.getElementById('editSubject')?.value ?? p.subject).trim();
+      const body = (document.getElementById('richBody')?.innerText ?? p.body).trim();
+      p.emailClean = toList.join(', ');
+      p.subject = subject;
+      p.body = body;
+      await fetch('/api/draft', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: p.key, name: p.name, to: toList, cc: ccList, bcc: bccList, subject, body }),
+      });
+      p.historyStatus = 'draft';
+      showToast(`Saved draft for ${p.name}`);
+      advance();
+    }
+
+    async function handleSend(p) {
+      if (!toList.length) {
+        return showToast('Add at least one recipient email in "To" or click "Don\'t send".');
+      }
+      const subject = (document.getElementById('editSubject')?.value ?? p.subject).trim();
+      const ed = document.getElementById('richBody');
+      const body = (ed ? ed.innerText : p.body).trim();
+      const htmlBody = ed ? ed.innerHTML : '';
+
+      const btn = document.getElementById('sendBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      const res = await fetch('/api/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key: p.key, name: p.name,
+          to: toList, cc: ccList, bcc: bccList,
+          subject, body, htmlBody, attachments,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        updateSendButtonState();
+        return showToast(`Error: ${data.error}`, 4000);
+      }
+      p.historyStatus = data.dryRun ? 'dry_run_sent' : 'sent';
+      showToast(data.message);
+      advance();
+    }
+
+    function advance() {
+      currentIdx++;
+      initProspectComposeState();
+      renderStats();
+      renderView();
+    }
+
+    document.getElementById('fileSelect').onchange = (e) => {
+      currentFile = e.target.value;
+      loadProspects(currentFile);
+    };
+    document.getElementById('viewFilter').onchange = () => rebuildQueue();
+    document.getElementById('refreshFilesBtn').onclick = () => loadFiles(true);
+
+    const modal = document.getElementById('settingsModal');
+    document.getElementById('settingsBtn').onclick = () => {
+      document.getElementById('cfgDir').value = configState.clientDataDir || '';
+      document.getElementById('cfgName').value = configState.senderName || '';
+      document.getElementById('cfgUser').value = configState.smtpUser || '';
+      document.getElementById('cfgPass').value = '';
+      document.getElementById('cfgDryRun').checked = Boolean(configState.dryRun);
+      modal.classList.add('open');
+    };
+    document.getElementById('closeSettingsBtn').onclick = () => modal.classList.remove('open');
+    document.getElementById('saveSettingsBtn').onclick = async () => {
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          clientDataDir: document.getElementById('cfgDir').value.trim(),
+          senderName: document.getElementById('cfgName').value.trim(),
+          smtpUser: document.getElementById('cfgUser').value.trim(),
+          smtpPass: document.getElementById('cfgPass').value.trim(),
+          dryRun: document.getElementById('cfgDryRun').checked,
+        }),
+      });
+      modal.classList.remove('open');
+      await loadConfig();
+      await loadFiles(false);
+      showToast('Settings saved');
+    };
+
+    (async () => {
+      await loadConfig();
+      await loadFiles(false);
+    })();
+  </script>
+</body>
+</html>
