@@ -1,6 +1,6 @@
-# Outreach Mailer & `/find-business` Skill
+# Outreach Mailer, `/find-business` & `/find-job`
 
-Local prospect discovery, first-screen UI/MX audit, and a clean desktop compose UI powered by Node.js, Express, and Nodemailer.
+Prospect discovery, job application outreach, MX/UI audits, and a desktop compose UI powered by Node.js, Express, and Nodemailer.
 
 ## Features
 
@@ -9,13 +9,23 @@ Local prospect discovery, first-screen UI/MX audit, and a clean desktop compose 
   - Crawls homepages + `/contact`, `/about`, and `/locations` pages for phone numbers and emails.
   - Verifies email domains via DNS MX lookup (`[Active MX]`, `[Active MX - Role]`, `[Dead MX]`).
   - Audits UI, platform (Shopify, WordPress, Squarespace, Wix, Webflow, Custom), mobile viewport, hero CTA, and load time.
-  - Auto-syncs `ClientData/seen_businesses.csv` so already-fetched businesses are skipped (deleting a CSV removes them from the seen log).
+  - Auto-syncs `ClientData/seen_businesses.csv` so already-fetched businesses are skipped (deleting a CSV makes them eligible again).
+
+- **`/find-job` Skill (`.agents/skills/find-job/SKILL.md`):**
+  - Reads your candidate profile from `Data.json` and your resume (`resume.pdf` in the workspace root) and syncs extracted details into `jobSearch.resumeData`.
+  - Searches open job postings across job boards and company career pages, then checks `/careers`, `/about`, `/team`, and `/contact` for verified hiring/HR/founder emails.
+  - Verifies email domains via DNS MX lookup (`[Active MX]`, `[Active MX - Role]`, `[Dead MX]`) and skips unverified addresses.
+  - Scores candidate-to-job fit (`0-100`) into tiers (`Tier 1 - Strong Fit`, `Tier 2 - Good Fit`, `Tier 3 - Stretch`) and writes tailored application emails compatible with `OutreachUI`.
+  - Auto-syncs `Jobs/history/seen_jobs.csv` across `Jobs/*/jobs_*.csv` runs for cross-run deduplication.
+
 - **Outreach Mailer UI (`OutreachUI.exe` / `outreach-ui/`):**
-  - 30/70 desktop layout with CSV auto-discovery from `ClientData/`.
-  - Rich-text compose window with clickable links, **To / Cc / Bcc** multi-recipient chips, attachments, bold, and link tools.
-  - **`<- Prev`**, **`Next ->`**, **`Don't send`**, **`Draft`**, and **`Send`** actions saved to `ClientData/outreach_history.json`.
-  - **Dry-Run Mode** enabled by default for safe testing.
-  - Gmail App Password is encrypted with **Windows DPAPI** (`CurrentUser` scope) and stored in `%APPDATA%\OutreachUI\config.json` (never inside the repo).
+  - **Clients & Jobs Modes:** Switch between **Clients** (`ClientData/`) and **Jobs** (`Jobs/`) with automatic CSV discovery.
+  - **Auto-Attach Resume (`Jobs` Mode):** Detects `resume.pdf` in the workspace root (or lets you upload a PDF from the UI) and attaches it to job application emails.
+  - **Email Verification:** Verifies recipient mailboxes and caches results per mode.
+  - **Rich-Text Compose Window:** Clickable links, **To / Cc / Bcc** multi-recipient chips, attachments, bold, and link tools.
+  - **Workflow & History:** **`<- Prev`**, **`Next ->`**, **`Don't send`**, **`Draft`**, and **`Send`** actions saved to `outreach_history.json` (with history reset support).
+  - **Dry-Run Mode:** Enabled by default for safe testing before sending live emails.
+  - **Secure Credentials:** Gmail App Password is encrypted with **Windows DPAPI** (`CurrentUser` scope) and stored in `%APPDATA%\OutreachUI\config.json` (never inside the repo).
 
 ## Setup
 
@@ -23,16 +33,20 @@ Local prospect discovery, first-screen UI/MX audit, and a clean desktop compose 
    ```powershell
    Copy-Item Data.example.json Data.json
    ```
-   Edit `Data.json` with your name, phone, email, portfolio URL, signature, and target `niches` (e.g., `["cafe", "gym"]`).
+   Edit `Data.json` with your `owner` details, `portfolio` info, `signature`, target `niches` (for `/find-business`), and `jobSearch` preferences (for `/find-job`).
 
-2. **Install UI dependencies:**
+2. **Add your resume (for `/find-job` & Jobs mode):**
+   Place your `resume.pdf` in the workspace root (or upload it via the **Upload PDF** button in **Jobs** mode).
+
+3. **Install UI dependencies:**
    ```powershell
    cd outreach-ui
    npm install
    ```
 
-3. **Launch the Mailer UI:**
+4. **Launch the Mailer UI:**
    Double-click `OutreachUI.exe` (or run `npm start` inside `outreach-ui/`), then open **Settings** in the UI to enter your Gmail address and 16-character Google App Password.
 
-4. **Generate Prospects:**
-   Run `/find-business` (or `/find-business Cafe in London`) in your AI coding editor.
+5. **Generate Leads or Job Applications:**
+   - Run `/find-business` (or `/find-business Cafe in London`) for client outreach.
+   - Run `/find-job` (or `/find-job Frontend Developer Remote`) for job applications.
