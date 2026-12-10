@@ -50,3 +50,22 @@ Prospect discovery, job application outreach, MX/UI audits, and a desktop compos
 5. **Generate Leads or Job Applications:**
    - Run `/find-business` (or `/find-business Cafe in London`) for client outreach.
    - Run `/find-job` (or `/find-job Frontend Developer Remote`) for job applications.
+
+## Roadmap
+
+Contributions are welcome! Here are a few areas we'd love help with:
+
+- [ ] Cross-platform credential storage fallback (macOS / Linux support alongside Windows DPAPI)
+- [ ] Custom SMTP provider presets (Outlook, Zoho, Resend, SendGrid)
+- [ ] Sample CSVs for instant Dry-Run testing
+- [ ] Unit & API tests in `outreach-ui/` + GitHub Actions CI
+- [ ] Campaign stats & follow-up tracking
+- [ ] Keyboard shortcuts (`J`/`K` navigation, `Ctrl+Enter` send) and dark mode
+- [ ] Additional `/find-*` skills (e.g. sponsors, podcasts, agencies)
+
+## Contributing & License
+
+- See [CONTRIBUTING.md](CONTRIBUTING.md) for local development setup, the expected CSV schema, and how to add new skills.
+- See [SECURITY.md](SECURITY.md) for credential handling and vulnerability reporting.
+- Licensed under the [MIT License](LICENSE).
+
