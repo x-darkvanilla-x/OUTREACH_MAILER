@@ -55,16 +55,22 @@ h. **Website Issue Classification:** Combine first-screen contact checks with UI
    - **Case B: No clear contact method prominent** (no phone/email/contact CTA on first screen)
    - **Case C: Online booking/menu/hero CTA hard to find**
    - **Case D: Website has clear contact info on first screen**
-i. **Pitch Generation (Email & WhatsApp):** Based on classification above (**STRICT: Never use the em-dash character `—` anywhere in subjects, emails, or WhatsApp messages; use commas, periods, or `-` instead**):
-   - **Email with Subject & Closing:** (~4-5 short paragraphs separated by blank lines `\n\n` for clean readability, using `./Data.json` values)
+i. **Pitch Generation (Email & WhatsApp):** Based on the audit findings above (**STRICT: Never use the em-dash character `—` anywhere in subjects, emails, or WhatsApp messages; use commas, periods, or `-` instead**):
+   - **Email with Subject & Closing:** (~4-5 short blocks separated by blank lines `\n\n` for clean readability, using `./Data.json` values)
      1. **Catchy Subject line:** Curiosity/compliment-based, specific to their business & city (never use `—`).
      2. **Salutation** (followed by a blank line)
      3. **Compliment** (followed by a blank line): Specific detail from their website (`<h1>`, description, or `<title>`)
-     4. **Problem statement** (followed by a blank line): Relevant to Case A-D + real UI/style/platform observation
+     4. **Point-wise Impactful Issues** (followed by a blank line): A short lead-in line (e.g., `While checking your {Platform} site on mobile, I spotted a few quick fixes that directly impact bookings and local search:`) followed by **2-4 bullet points (`- ...`)** ordered by business impact, pulling from **all real findings** for that specific site (not generic `Case A-D` boilerplate):
+        - **Missing mobile viewport** (if detected): Page doesn't scale properly on phones, forcing guests to pinch-zoom.
+        - **Slow load time** (if `Load_Time_Ms >= 1000`): State exact load time (e.g., `2.8s` / `2871ms`), noting that mobile visitors often bounce before the page finishes loading.
+        - **First-screen conversion gap** (`Case A` / `Case B` / `Case C`): Phone/tap-to-call, email, or booking CTA (`OpenTable`/`Resy`/`Toast`) is buried below the first screen instead of tappable right at the top.
+        - **No sticky header/CTA** (if detected): Once guests scroll down, there is no pinned Call/Book button to convert them.
+        - **Missing `<h1>` or missing meta description** (if detected): Hurts Google local pack rankings and search click-through rates in `{City}`.
+        - *(For `Case D` sites with no major technical faults, list 2 concrete uplift points: e.g., tightening the above-the-fold mobile hero + making the primary booking/call CTA sticky, plus any detected SEO/speed/social gap.)*
      5. **Quick win offer** (followed by a blank line): Mobile-first UI/SEO tweak + `portfolio.freeOffer` + `portfolio.website` from `./Data.json`
      6. **Quick-Copy Contact Block (in TXT, outside message body):** Always show `Copy Email: {email}` and `Copy Phone: {phone}` at the top of each prospect block in `pitches_*.txt` for 1-click copying. Never print `"pending"` inside the sendable email or WhatsApp text.
      7. **Professional closing (multi-line):** Use `signature.emailClosing` from `./Data.json`.
-   - **WhatsApp Message** (~2 sentences): Clean, ready-to-paste copy without `"pending"` placeholders, ending with `signature.whatsappClosing` from `./Data.json`.
+   - **WhatsApp Message** (~2-3 short lines): Mention the top 1-2 specific issues found on their site (e.g., load time, hidden tap-to-call/booking CTA, or missing SEO tags) without `"pending"` placeholders, ending with `signature.whatsappClosing` from `./Data.json`.
 
 ## 4. Output Folder & File Layout (`./ClientData/`)
 Create a date-stamped folder under `./ClientData/` using **`DD-MM-YYYY`** (for example, `./ClientData/09-12-2026/`) and save **two files** inside it:

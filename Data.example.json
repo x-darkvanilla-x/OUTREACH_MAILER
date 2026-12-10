@@ -38,5 +38,52 @@
   "signature": {
     "emailClosing": "Your Name\n+1 000 000 0000\nyou@example.com\nhttps://yourportfolio.com",
     "whatsappClosing": "My WhatsApp number: +1 000 000 0000 | Portfolio: https://yourportfolio.com"
+  },
+  "jobSearch": {
+    "targetRoles": [
+      "Frontend Developer",
+      "React Developer",
+      "Product Manager"
+    ],
+    "workMode": "any",
+    "locations": [
+      "Remote",
+      "New York",
+      "London"
+    ],
+    "noticePeriod": "Immediate",
+    "expectedSalary": "",
+    "excludeCompanies": [],
+    "resumePath": "./Resume.pdf",
+    "resumeUrl": "",
+    "resumeData": {
+      "headline": "Web Developer building fast, responsive web apps",
+      "yearsOfExperience": "3+ years",
+      "skills": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "Node.js"
+      ],
+      "experience": [
+        {
+          "title": "Frontend Developer",
+          "company": "Example Corp",
+          "duration": "2023 - Present",
+          "highlights": [
+            "Built responsive web interfaces and improved Core Web Vitals"
+          ]
+        }
+      ],
+      "projects": [],
+      "education": "",
+      "achievements": [],
+      "links": {
+        "portfolio": "https://yourportfolio.com",
+        "github": "",
+        "linkedin": ""
+      }
+    }
   }
 }

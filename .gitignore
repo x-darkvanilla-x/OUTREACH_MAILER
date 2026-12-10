@@ -4,6 +4,8 @@ node_modules/
 
 # Secrets & Local Config
 Data.json
+Resume.pdf
+resume.pdf
 outreach-ui/config.json
 config.json
 .env
@@ -11,6 +13,7 @@ config.json
 
 # Client Outreach Data & Logs
 ClientData/
+Jobs/
 *.log
 
 # OS / Editor

@@ -16,6 +16,52 @@
       --red: #dc2626;
       --amber: #b45309;
     }
+    body.jobs-mode {
+      --bg-grad: radial-gradient(circle at 20% 20%, #facc15 0%, #ca8a04 55%, #854d0e 100%);
+      --emerald: #b45309;
+      --emerald-hover: #92400e;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .mode-switch button.active.clients {
+      background: #0b4d34;
+      color: #fff;
+    }
+    .mode-switch button.active.jobs {
+      background: #eab308;
+      color: #111827;
+    }
+    .resume-box {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: #fefce8;
+      border: 1px solid #fde047;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .resume-box.show { display: flex; }
+    .resume-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .resume-check { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #854d0e; cursor: pointer; }
+    .resume-check input { width: auto; padding: 0; margin: 0; }
+    .resume-name { font-size: 11.5px; color: #713f12; word-break: break-all; }
+    .att-chip.auto-resume { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-weight: 600; }
     * {
       box-sizing: border-box;
       scrollbar-width: none;
@@ -23,6 +69,8 @@
     }
     *::-webkit-scrollbar {
       display: none;
+      width: 0;
+      height: 0;
     }
     body {
       margin: 0;
@@ -44,10 +92,10 @@
     }
     @media (min-width: 960px) {
       body { height: 100vh; overflow: hidden; }
-      .layout { grid-template-columns: 30fr 70fr; height: 100vh; align-items: stretch; }
-      .sidebar { overflow-y: auto; }
-      .main-pane { height: 100%; }
-      .compose-window { height: 100%; }
+      .layout { grid-template-columns: 30fr 70fr; height: 100vh; min-height: 0; align-items: stretch; }
+      .sidebar { min-height: 0; overflow-y: auto; padding-right: 2px; }
+      .main-pane { height: 100%; min-height: 0; overflow: hidden; }
+      .compose-window { height: 100%; min-height: 0; }
     }
 
     .sidebar { display: flex; flex-direction: column; gap: 14px; }
@@ -225,7 +273,7 @@
     .cc-bcc span { cursor: pointer; }
     .cc-bcc span:hover { text-decoration: underline; color: var(--text); }
 
-    .compose-body { padding: 18px 24px 12px; flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .compose-body { padding: 18px 24px 12px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
     .rich-editor {
       flex: 1;
       outline: none;
@@ -365,13 +413,29 @@
     <aside class="sidebar">
       <div class="side-card">
         <div class="brand-row">
-          <span class="brand">Outreach Mailer</span>
+          <span class="brand" id="brandTitle">Outreach Mailer</span>
           <span id="modePill" class="pill dry">DRY RUN</span>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Outreach Mode">
+          <button type="button" id="modeClientsBtn" class="active clients">Clients</button>
+          <button type="button" id="modeJobsBtn" class="jobs">Jobs</button>
+        </div>
+
+        <div class="resume-box" id="resumeBox">
+          <div class="resume-top">
+            <label class="resume-check">
+              <input type="checkbox" id="attachResumeChk" checked />
+              <span>Attach Resume on all</span>
+            </label>
+            <button type="button" id="uploadResumeBtn" class="btn-sm">Upload PDF</button>
+          </div>
+          <div class="resume-name" id="resumeStatusText">Checking resume.pdf...</div>
         </div>
 
         <div class="field-group">
           <label>CSV File</label>
-          <select id="fileSelect" title="Select CSV from ClientData"></select>
+          <select id="fileSelect" title="Select CSV"></select>
         </div>
 
         <div class="field-group">
@@ -387,8 +451,11 @@
 
         <div class="btn-row">
           <button id="refreshFilesBtn">Rescan</button>
+          <button id="verifyAllBtn" title="Check all emails in CSV for 550 bounces">Verify Emails</button>
           <button id="settingsBtn">Settings</button>
         </div>
+
+        <button id="autoSendAllBtn" class="btn-send" style="width:100%;">Auto Send All Unsent</button>
 
         <div class="stats-grid" id="statsGrid"></div>
         <div class="folder-path" id="folderText"></div>
@@ -401,6 +468,7 @@
   </div>
 
   <input type="file" id="attachFileInput" multiple style="display:none;" />
+  <input type="file" id="resumePdfInput" accept="application/pdf" style="display:none;" />
   <div class="toast" id="toast"></div>
 
   <div class="modal-backdrop" id="settingsModal">
@@ -422,9 +490,37 @@
         <input id="cfgDryRun" type="checkbox" />
         <span>Dry-Run Mode (test without sending real emails)</span>
       </label>
+      <label class="row-check">
+        <input id="cfgHideNoEmail" type="checkbox" />
+        <span>Hide entries without Email</span>
+      </label>
+      <label class="row-check">
+        <input id="cfgHideNoPhone" type="checkbox" />
+        <span>Hide entries without Phone</span>
+      </label>
+      <label class="row-check">
+        <input id="cfgHideInvalidEmail" type="checkbox" />
+        <span>Hide invalid / bounced Emails (550 / Dead MX)</span>
+      </label>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
         <button id="closeSettingsBtn">Cancel</button>
         <button id="saveSettingsBtn" class="btn-send">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="autoSendModal">
+    <div class="modal">
+      <h3>Auto Send All Unsent Emails</h3>
+      <div id="autoSendSummary" style="font-size:13px;line-height:1.5;color:#374151;"></div>
+      <label class="row-check" id="autoSendConfirmRow" style="margin-top:6px;">
+        <input id="autoSendReadChk" type="checkbox" />
+        <span>Yes, I am sure and I have read/reviewed all the emails.</span>
+      </label>
+      <div id="autoSendProgress" style="display:none;font-size:12.5px;color:#111827;background:#f9fafb;padding:8px 10px;border-radius:8px;border:1px solid #e5e7eb;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button id="closeAutoSendBtn">Cancel</button>
+        <button id="startAutoSendBtn" class="btn-send" disabled>Send All</button>
       </div>
     </div>
   </div>
@@ -442,6 +538,9 @@
     let ccList = [];
     let bccList = [];
     let attachments = [];
+    let activeOutreachMode = 'clients';
+    let resumeInfo = { exists: false, filename: 'Resume.pdf' };
+    let attachResumeAll = true;
 
     const toastEl = document.getElementById('toast');
     function showToast(msg, ms = 2600) {
@@ -460,6 +559,21 @@
     async function loadConfig() {
       const res = await fetch('/api/config');
       configState = await res.json();
+      if (configState.hideNoEmail === undefined) {
+        configState.hideNoEmail = localStorage.getItem('outreach_hideNoEmail') === '1';
+      } else {
+        localStorage.setItem('outreach_hideNoEmail', configState.hideNoEmail ? '1' : '0');
+      }
+      if (configState.hideNoPhone === undefined) {
+        configState.hideNoPhone = localStorage.getItem('outreach_hideNoPhone') === '1';
+      } else {
+        localStorage.setItem('outreach_hideNoPhone', configState.hideNoPhone ? '1' : '0');
+      }
+      if (configState.hideInvalidEmail === undefined) {
+        configState.hideInvalidEmail = localStorage.getItem('outreach_hideInvalidEmail') === '1';
+      } else {
+        localStorage.setItem('outreach_hideInvalidEmail', configState.hideInvalidEmail ? '1' : '0');
+      }
       const pill = document.getElementById('modePill');
       if (configState.dryRun) {
         pill.textContent = 'DRY RUN';
@@ -468,11 +582,45 @@
         pill.textContent = 'LIVE SMTP';
         pill.className = 'pill live';
       }
-      document.getElementById('folderText').textContent = configState.clientDataDir || '';
+      if (activeOutreachMode === 'jobs') {
+        document.getElementById('folderText').textContent = configState.jobsDir || '';
+      } else {
+        document.getElementById('folderText').textContent = configState.clientDataDir || '';
+      }
+    }
+
+    async function loadResumeInfo() {
+      try {
+        const res = await fetch('/api/resume');
+        resumeInfo = await res.json();
+        const el = document.getElementById('resumeStatusText');
+        if (resumeInfo.exists) {
+          el.textContent = `PDF: ${resumeInfo.filename} (from resume.pdf)`;
+        } else {
+          el.textContent = `No resume.pdf found in root - click Upload PDF`;
+        }
+        renderAttachments();
+      } catch {}
+    }
+
+    async function setOutreachMode(mode) {
+      activeOutreachMode = mode === 'jobs' ? 'jobs' : 'clients';
+      document.body.classList.toggle('jobs-mode', activeOutreachMode === 'jobs');
+      document.getElementById('modeClientsBtn').classList.toggle('active', activeOutreachMode === 'clients');
+      document.getElementById('modeJobsBtn').classList.toggle('active', activeOutreachMode === 'jobs');
+      document.getElementById('brandTitle').textContent = activeOutreachMode === 'jobs' ? 'Outreach Mailer · JOBS' : 'Outreach Mailer · CLIENTS';
+      document.getElementById('resumeBox').classList.toggle('show', activeOutreachMode === 'jobs');
+      document.getElementById('folderText').textContent = activeOutreachMode === 'jobs'
+        ? (configState.jobsDir || '')
+        : (configState.clientDataDir || '');
+      if (activeOutreachMode === 'jobs') {
+        await loadResumeInfo();
+      }
+      await loadFiles(false);
     }
 
     async function loadFiles(preserveSelection = true) {
-      const res = await fetch('/api/files');
+      const res = await fetch(`/api/files?mode=${encodeURIComponent(activeOutreachMode)}`);
       const data = await res.json();
       const sel = document.getElementById('fileSelect');
       const prev = sel.value;
@@ -501,7 +649,7 @@
 
     async function loadProspects(filePath) {
       if (!filePath) return;
-      const res = await fetch(`/api/prospects?file=${encodeURIComponent(filePath)}`);
+      const res = await fetch(`/api/prospects?file=${encodeURIComponent(filePath)}&mode=${encodeURIComponent(activeOutreachMode)}`);
       const data = await res.json();
       allProspects = data.prospects || [];
       rebuildQueue();
@@ -521,18 +669,28 @@
       bccList = [];
     }
 
+    function getVisibleProspects() {
+      return allProspects.filter((p) => {
+        if (configState.hideNoEmail && !p.emailClean) return false;
+        if (configState.hideNoPhone && (!p.phone || p.phone.toLowerCase() === 'not listed')) return false;
+        if (configState.hideInvalidEmail && (p.emailVerifyStatus === 'invalid' || p.mxStatus === 'Dead MX')) return false;
+        return true;
+      });
+    }
+
     function rebuildQueue() {
       const filter = document.getElementById('viewFilter').value;
+      const base = getVisibleProspects();
       if (filter === 'remaining') {
-        queue = allProspects.filter((p) => !p.historyStatus);
+        queue = base.filter((p) => !p.historyStatus);
       } else if (filter === 'draft') {
-        queue = allProspects.filter((p) => p.historyStatus === 'draft');
+        queue = base.filter((p) => p.historyStatus === 'draft');
       } else if (filter === 'sent') {
-        queue = allProspects.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent');
+        queue = base.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent');
       } else if (filter === 'dont_send') {
-        queue = allProspects.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped');
+        queue = base.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped');
       } else {
-        queue = [...allProspects];
+        queue = [...base];
       }
       currentIdx = 0;
       initProspectComposeState();
@@ -541,11 +699,12 @@
     }
 
     function renderStats() {
-      const total = allProspects.length;
-      const sent = allProspects.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent').length;
-      const drafts = allProspects.filter((p) => p.historyStatus === 'draft').length;
-      const dontSend = allProspects.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped').length;
-      const remaining = allProspects.filter((p) => !p.historyStatus).length;
+      const visible = getVisibleProspects();
+      const total = visible.length;
+      const sent = visible.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent').length;
+      const drafts = visible.filter((p) => p.historyStatus === 'draft').length;
+      const dontSend = visible.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped').length;
+      const remaining = visible.filter((p) => !p.historyStatus).length;
       document.getElementById('statsGrid').innerHTML = `
         <div>Total: <b>${total}</b></div>
         <div>Remaining: <b>${remaining}</b></div>
@@ -560,11 +719,13 @@
     }
 
     function linkifyHtml(str) {
-      return escapeHtml(str).replace(/(https?:\/\/[^\s<)]+)/g, (url) => {
-        const clean = url.replace(/[.,;!?)]+$/, '');
-        const trail = url.slice(clean.length);
-        return `<a href="${clean}" target="_blank" rel="noopener">${clean}</a>${trail}`;
-      });
+      return escapeHtml(str)
+        .replace(/(https?:\/\/[^\s<)]+)/g, (url) => {
+          const clean = url.replace(/[.,;!?)]+$/, '');
+          const trail = url.slice(clean.length);
+          return `<a href="${clean}" target="_blank" rel="noopener">${clean}</a>${trail}`;
+        })
+        .replace(/\r?\n/g, '<br>');
     }
 
     function renderChipField(containerId, list, placeholder, onUpdate) {
@@ -625,13 +786,20 @@
     function renderAttachments() {
       const bar = document.getElementById('attachmentsBar');
       if (!bar) return;
-      if (!attachments.length) {
+      const showAutoResume = activeOutreachMode === 'jobs' && attachResumeAll && resumeInfo.exists;
+      if (!attachments.length && !showAutoResume) {
         bar.style.display = 'none';
         bar.innerHTML = '';
         return;
       }
       bar.style.display = 'flex';
       bar.innerHTML = '';
+      if (showAutoResume) {
+        const chip = document.createElement('span');
+        chip.className = 'att-chip auto-resume';
+        chip.innerHTML = `<span>&#128206; ${escapeHtml(resumeInfo.filename)} (Resume)</span>`;
+        bar.appendChild(chip);
+      }
       attachments.forEach((att, idx) => {
         const chip = document.createElement('span');
         chip.className = 'att-chip';
@@ -661,7 +829,7 @@
           await fetch('/api/reset-history', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ keys: allProspects.map((p) => p.key) }),
+            body: JSON.stringify({ keys: allProspects.map((p) => p.key), mode: activeOutreachMode }),
           });
           await loadProspects(currentFile);
           showToast('History cleared for this CSV');
@@ -871,7 +1039,7 @@
       await fetch('/api/skip', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: p.key, name: p.name }),
+        body: JSON.stringify({ key: p.key, name: p.name, mode: activeOutreachMode }),
       });
       p.historyStatus = 'dont_send';
       showToast(`Marked "Don't send" for ${p.name}`);
@@ -880,17 +1048,34 @@
 
     async function handleDraft(p) {
       const subject = (document.getElementById('editSubject')?.value ?? p.subject).trim();
-      const body = (document.getElementById('richBody')?.innerText ?? p.body).trim();
+      const ed = document.getElementById('richBody');
+      const body = (ed ? ed.innerText : p.body).trim();
+      const htmlBody = ed ? ed.innerHTML : '';
       p.emailClean = toList.join(', ');
       p.subject = subject;
       p.body = body;
-      await fetch('/api/draft', {
+
+      const btn = document.getElementById('draftBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      const res = await fetch('/api/draft', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: p.key, name: p.name, to: toList, cc: ccList, bcc: bccList, subject, body }),
+        body: JSON.stringify({
+          key: p.key, name: p.name, to: toList, cc: ccList, bcc: bccList,
+          subject, body, htmlBody, attachments,
+          mode: activeOutreachMode,
+          attachResume: activeOutreachMode === 'jobs' && attachResumeAll,
+        }),
       });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Draft';
+      if (!res.ok) {
+        return showToast(`Error: ${data.error}`, 4000);
+      }
       p.historyStatus = 'draft';
-      showToast(`Saved draft for ${p.name}`);
+      showToast(data.message || `Saved draft for ${p.name}`);
       advance();
     }
 
@@ -913,11 +1098,18 @@
           key: p.key, name: p.name,
           to: toList, cc: ccList, bcc: bccList,
           subject, body, htmlBody, attachments,
+          mode: activeOutreachMode,
+          attachResume: activeOutreachMode === 'jobs' && attachResumeAll,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
-        updateSendButtonState();
+        if (data.bouncedEmail) {
+          p.emailVerifyStatus = 'invalid';
+          rebuildQueue();
+        } else {
+          updateSendButtonState();
+        }
         return showToast(`Error: ${data.error}`, 4000);
       }
       p.historyStatus = data.dryRun ? 'dry_run_sent' : 'sent';
@@ -932,6 +1124,33 @@
       renderView();
     }
 
+    document.getElementById('modeClientsBtn').onclick = () => setOutreachMode('clients');
+    document.getElementById('modeJobsBtn').onclick = () => setOutreachMode('jobs');
+    document.getElementById('attachResumeChk').onchange = (e) => {
+      attachResumeAll = e.target.checked;
+      renderAttachments();
+    };
+    document.getElementById('uploadResumeBtn').onclick = () => document.getElementById('resumePdfInput').click();
+    document.getElementById('resumePdfInput').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      const contentBase64 = btoa(bin);
+      const res = await fetch('/api/resume', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contentBase64 }),
+      });
+      const data = await res.json();
+      e.target.value = '';
+      if (!res.ok) return showToast(`Error: ${data.error}`, 4000);
+      await loadResumeInfo();
+      showToast(`Saved resume as ${data.filename}`);
+    };
+
     document.getElementById('fileSelect').onchange = (e) => {
       currentFile = e.target.value;
       loadProspects(currentFile);
@@ -940,16 +1159,42 @@
     document.getElementById('refreshFilesBtn').onclick = () => loadFiles(true);
 
     const modal = document.getElementById('settingsModal');
+    const passEl = document.getElementById('cfgPass');
+    passEl.addEventListener('focus', () => {
+      if (passEl.dataset.isMask === '1') passEl.select();
+    });
+    passEl.addEventListener('input', () => {
+      passEl.dataset.isMask = '0';
+    });
+
     document.getElementById('settingsBtn').onclick = () => {
       document.getElementById('cfgDir').value = configState.clientDataDir || '';
       document.getElementById('cfgName').value = configState.senderName || '';
       document.getElementById('cfgUser').value = configState.smtpUser || '';
-      document.getElementById('cfgPass').value = '';
+      if (configState.hasPass) {
+        passEl.value = '****************';
+        passEl.dataset.isMask = '1';
+        passEl.placeholder = 'Saved (leave blank to keep existing)';
+      } else {
+        passEl.value = '';
+        passEl.dataset.isMask = '0';
+        passEl.placeholder = 'xxxx xxxx xxxx xxxx';
+      }
       document.getElementById('cfgDryRun').checked = Boolean(configState.dryRun);
+      document.getElementById('cfgHideNoEmail').checked = Boolean(configState.hideNoEmail);
+      document.getElementById('cfgHideNoPhone').checked = Boolean(configState.hideNoPhone);
+      document.getElementById('cfgHideInvalidEmail').checked = Boolean(configState.hideInvalidEmail);
       modal.classList.add('open');
     };
     document.getElementById('closeSettingsBtn').onclick = () => modal.classList.remove('open');
     document.getElementById('saveSettingsBtn').onclick = async () => {
+      const smtpPass = passEl.dataset.isMask === '1' ? '' : passEl.value.trim();
+      const hideNoEmail = document.getElementById('cfgHideNoEmail').checked;
+      const hideNoPhone = document.getElementById('cfgHideNoPhone').checked;
+      const hideInvalidEmail = document.getElementById('cfgHideInvalidEmail').checked;
+      localStorage.setItem('outreach_hideNoEmail', hideNoEmail ? '1' : '0');
+      localStorage.setItem('outreach_hideNoPhone', hideNoPhone ? '1' : '0');
+      localStorage.setItem('outreach_hideInvalidEmail', hideInvalidEmail ? '1' : '0');
       await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -957,14 +1202,198 @@
           clientDataDir: document.getElementById('cfgDir').value.trim(),
           senderName: document.getElementById('cfgName').value.trim(),
           smtpUser: document.getElementById('cfgUser').value.trim(),
-          smtpPass: document.getElementById('cfgPass').value.trim(),
+          smtpPass,
           dryRun: document.getElementById('cfgDryRun').checked,
+          hideNoEmail,
+          hideNoPhone,
+          hideInvalidEmail,
         }),
       });
       modal.classList.remove('open');
       await loadConfig();
-      await loadFiles(false);
+      configState.hideNoEmail = hideNoEmail;
+      configState.hideNoPhone = hideNoPhone;
+      configState.hideInvalidEmail = hideInvalidEmail;
+      rebuildQueue();
       showToast('Settings saved');
+    };
+
+    document.getElementById('verifyAllBtn').onclick = async () => {
+      const targets = allProspects.filter((p) => parseEmailList(p.emailClean).length && p.emailVerifyStatus !== 'valid' && p.emailVerifyStatus !== 'invalid');
+      if (!targets.length) {
+        rebuildQueue();
+        return showToast('All emails in this CSV are already verified.');
+      }
+      const btn = document.getElementById('verifyAllBtn');
+      btn.disabled = true;
+      let validCnt = 0;
+      let invalidCnt = 0;
+      for (let i = 0; i < targets.length; i++) {
+        const p = targets[i];
+        btn.textContent = `${i + 1}/${targets.length}`;
+        const emails = parseEmailList(p.emailClean);
+        try {
+          const res = await fetch('/api/verify-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: emails[0], mode: activeOutreachMode }),
+          });
+          const data = await res.json();
+          const r = data.results?.[0];
+          if (r) {
+            p.emailVerifyStatus = r.status;
+            if (r.status === 'invalid') invalidCnt++;
+            else if (r.status === 'valid') validCnt++;
+          }
+        } catch {}
+      }
+      btn.disabled = false;
+      btn.textContent = 'Verify Emails';
+      rebuildQueue();
+      showToast(`Verified ${targets.length}: ${validCnt} valid, ${invalidCnt} invalid (550)`, 4000);
+    };
+
+    const autoSendModal = document.getElementById('autoSendModal');
+    const autoSendReadChk = document.getElementById('autoSendReadChk');
+    const startAutoSendBtn = document.getElementById('startAutoSendBtn');
+    const closeAutoSendBtn = document.getElementById('closeAutoSendBtn');
+    const autoSendProgressEl = document.getElementById('autoSendProgress');
+    let autoSendQueue = [];
+    let autoSendRunning = false;
+    let autoSendAbort = false;
+
+    function getAutoSendTargets() {
+      const skippedNoEmail = [];
+      const skippedBySettings = [];
+      const alreadyDone = [];
+      const ready = [];
+      for (const p of allProspects) {
+        if (p.historyStatus) {
+          alreadyDone.push(p);
+          continue;
+        }
+        const emails = parseEmailList(p.emailClean);
+        if (!emails.length) {
+          skippedNoEmail.push(p);
+          continue;
+        }
+        if (configState.hideNoPhone && (!p.phone || p.phone.toLowerCase() === 'not listed')) {
+          skippedBySettings.push(p);
+          continue;
+        }
+        if (p.emailVerifyStatus === 'invalid' || p.mxStatus === 'Dead MX') {
+          skippedBySettings.push(p);
+          continue;
+        }
+        ready.push(p);
+      }
+      return { ready, skippedNoEmail, skippedBySettings, alreadyDone };
+    }
+
+    autoSendReadChk.onchange = () => {
+      startAutoSendBtn.disabled = !autoSendReadChk.checked || autoSendRunning;
+    };
+
+    closeAutoSendBtn.onclick = () => {
+      if (autoSendRunning) {
+        autoSendAbort = true;
+        closeAutoSendBtn.textContent = 'Stopping...';
+        closeAutoSendBtn.disabled = true;
+        return;
+      }
+      autoSendModal.classList.remove('open');
+    };
+
+    document.getElementById('autoSendAllBtn').onclick = () => {
+      if (!allProspects.length) return showToast('No CSV loaded.');
+      const { ready, skippedNoEmail, skippedBySettings, alreadyDone } = getAutoSendTargets();
+      if (!ready.length) {
+        return showToast(`Nothing to send (${skippedNoEmail.length} without email, ${alreadyDone.length} already handled).`, 3500);
+      }
+      autoSendQueue = ready;
+      autoSendRunning = false;
+      autoSendAbort = false;
+      autoSendReadChk.checked = false;
+      autoSendReadChk.disabled = false;
+      document.getElementById('autoSendConfirmRow').style.display = 'flex';
+      autoSendProgressEl.style.display = 'none';
+      autoSendProgressEl.textContent = '';
+      startAutoSendBtn.disabled = true;
+      startAutoSendBtn.style.display = 'inline-block';
+      startAutoSendBtn.textContent = `Send All (${ready.length})`;
+      closeAutoSendBtn.textContent = 'Cancel';
+      closeAutoSendBtn.disabled = false;
+
+      const modeLabel = configState.dryRun ? 'DRY RUN (no real emails)' : 'LIVE SMTP (real emails will be sent)';
+      const resumeNote = (activeOutreachMode === 'jobs' && attachResumeAll && resumeInfo.exists)
+        ? `<br><b>Resume attached:</b> ${escapeHtml(resumeInfo.filename)}`
+        : '';
+      const hideNotes = [];
+      if (configState.hideNoEmail || skippedNoEmail.length) hideNotes.push(`${skippedNoEmail.length} skipped (no email)`);
+      if (configState.hideNoPhone && skippedBySettings.length) hideNotes.push(`${skippedBySettings.length} skipped (no phone setting)`);
+      if (alreadyDone.length) hideNotes.push(`${alreadyDone.length} already sent/draft/skipped`);
+
+      document.getElementById('autoSendSummary').innerHTML = `
+        <b>Mode:</b> ${modeLabel}<br>
+        <b>Ready to send:</b> ${ready.length} unsent email(s)${resumeNote}<br>
+        <b>Skipped:</b> ${hideNotes.join(' · ') || '0'}
+        <div style="margin-top:8px;color:#b45309;font-weight:600;">Are you sure you want to send all ${ready.length} emails, and have you read them?</div>
+      `;
+      autoSendModal.classList.add('open');
+    };
+
+    startAutoSendBtn.onclick = async () => {
+      if (!autoSendReadChk.checked || !autoSendQueue.length) return;
+      autoSendRunning = true;
+      autoSendAbort = false;
+      startAutoSendBtn.disabled = true;
+      autoSendReadChk.disabled = true;
+      closeAutoSendBtn.textContent = 'Stop';
+      autoSendProgressEl.style.display = 'block';
+
+      let sentCount = 0;
+      let failCount = 0;
+      for (let i = 0; i < autoSendQueue.length; i++) {
+        if (autoSendAbort) break;
+        const p = autoSendQueue[i];
+        const emails = parseEmailList(p.emailClean);
+        autoSendProgressEl.textContent = `Sending ${i + 1} / ${autoSendQueue.length}: ${p.name} (${emails.join(', ')})...`;
+        try {
+          const res = await fetch('/api/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              key: p.key,
+              name: p.name,
+              to: emails,
+              cc: [],
+              bcc: [],
+              subject: p.subject,
+              body: p.body,
+              htmlBody: '',
+              attachments: [],
+              mode: activeOutreachMode,
+              attachResume: activeOutreachMode === 'jobs' && attachResumeAll,
+            }),
+          });
+          const data = await res.json();
+          if (res.ok) {
+            p.historyStatus = data.dryRun ? 'dry_run_sent' : 'sent';
+            sentCount++;
+          } else {
+            failCount++;
+            autoSendProgressEl.textContent = `Error on ${p.name}: ${data.error}`;
+          }
+        } catch (err) {
+          failCount++;
+        }
+      }
+
+      autoSendRunning = false;
+      rebuildQueue();
+      autoSendModal.classList.remove('open');
+      const abortedTxt = autoSendAbort ? ' (stopped early)' : '';
+      showToast(`Auto-send finished${abortedTxt}: ${sentCount} sent, ${failCount} failed.`, 4500);
     };
 
     (async () => {
