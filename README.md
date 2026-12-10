@@ -57,7 +57,7 @@ Contributions are welcome! Here are a few areas we'd love help with:
 
 - [ ] Cross-platform credential storage fallback (macOS / Linux support alongside Windows DPAPI)
 - [ ] Custom SMTP provider presets (Outlook, Zoho, Resend, SendGrid)
-- [ ] Sample CSVs for instant Dry-Run testing
+- [x] Sample CSVs for instant Dry-Run testing (`examples/`)
 - [ ] Unit & API tests in `outreach-ui/` + GitHub Actions CI
 - [ ] Campaign stats & follow-up tracking
 - [ ] Keyboard shortcuts (`J`/`K` navigation, `Ctrl+Enter` send) and dark mode

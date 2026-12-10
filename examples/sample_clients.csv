@@ -1,0 +1,21 @@
+Name,Phone,Email,Website,Niche,City,Region,Platform,Load_Time_Ms,UI_Style_Notes,Issue_Case,Score,Tier,Email Pitch,WhatsApp Pitch
+"Northside Roasters","+1 555 010 1001","hello@northsideroasters.example [Active MX]","https://northsideroasters.example","Cafe","Austin","North America","WordPress",2450,"Hero lacks tap-to-call button and above-the-fold menu CTA on mobile.","No Mobile CTA",86,"Tier 1 - Strong Fit","Subject: Quick mobile menu note for Northside Roasters
+
+Hi Northside Roasters team,
+
+I checked your website on mobile and noticed your menu and tap-to-call button sit below the first screen, which can cost walk-in and pickup orders.
+
+I put together a quick, no-obligation first-screen breakdown showing how a cleaner mobile hero can drive more calls. Happy to send it over if you'd like to take a look.
+
+Best,
+Your Name","Hi Northside Roasters team, noticed your mobile hero hides the menu and call button below the fold. Happy to share a quick 1-minute screen audit if helpful!"
+"IronPeak Fitness","+1 555 010 1002","info@ironpeakfit.example [Active MX - Role]","https://ironpeakfit.example","Gym","Denver","North America","Wix",3890,"Slow hero image load (3.8s) and no free-trial signup visible above the fold.","Slow Mobile Load",78,"Tier 2 - Good Fit","Subject: Mobile speed & trial signup idea for IronPeak Fitness
+
+Hi IronPeak Fitness team,
+
+I took a look at your site on mobile and saw the hero takes nearly 4 seconds to load before visitors see a free-trial CTA.
+
+I'd love to share a short first-screen audit with two quick fixes to speed it up and capture more trial leads. Let me know if you're open to it.
+
+Best,
+Your Name","Hi IronPeak Fitness, noticed your mobile hero loads in ~3.9s before showing a trial CTA. Want me to send over a quick fix note?"

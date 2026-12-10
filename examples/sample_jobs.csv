@@ -1,0 +1,30 @@
+Name,Phone,Email,Website,Niche,City,Region,Platform,Load_Time_Ms,UI_Style_Notes,Issue_Case,Score,Tier,Email Pitch,WhatsApp Pitch
+"Acme Cloud - Frontend Developer","not listed","careers@acmecloud.example [Active MX]","https://acmecloud.example/careers/frontend","Frontend Developer","Remote","Global","Greenhouse",0,"Matched: React, TypeScript, Next.js, Tailwind CSS. Note: Remote role.","Direct Hiring Email",91,"Tier 1 - Strong Fit","Subject: Application for Frontend Developer - Your Name (React, Next.js, TypeScript)
+
+Hi Acme Cloud Team,
+
+I saw your open Frontend Developer role and your focus on fast, accessible developer dashboards.
+
+A quick snapshot of how my background aligns with what you are looking for:
+- 3+ years building responsive React, Next.js, and TypeScript interfaces
+- Improved Core Web Vitals and first-screen conversion flows on production web apps
+- Comfortable owning UI components end-to-end with Tailwind CSS
+
+You can view my work at https://yourportfolio.com. Would you be open to a brief 15-minute intro call this week?
+
+Best,
+Your Name","Hi Acme Cloud team, I just applied for the Frontend Developer role (React/Next.js/TypeScript). Portfolio: https://yourportfolio.com"
+"BrightLabs - Product Engineer","+1 555 010 2002","jobs@brightlabs.example [Active MX]","https://brightlabs.example/jobs/product-engineer","Product Engineer","New York","North America","Lever",0,"Matched: React, Node.js, Performance Optimization. Hybrid NYC.","Direct Hiring Email",82,"Tier 1 - Strong Fit","Subject: Application for Product Engineer - Your Name (React, Node.js)
+
+Hi BrightLabs Team,
+
+I noticed your Product Engineer opening and really like how BrightLabs simplifies workflow automation for small teams.
+
+A quick snapshot of how my background aligns with what you are looking for:
+- Built full-stack features with React, TypeScript, and Node.js
+- Shipped conversion-focused landing pages and internal tools
+
+My portfolio is at https://yourportfolio.com. Happy to hop on a quick 10-minute call if my background fits what you need.
+
+Best,
+Your Name","Hi BrightLabs team, reaching out about the Product Engineer role (React + Node.js). Portfolio: https://yourportfolio.com"
