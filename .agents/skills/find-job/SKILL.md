@@ -69,18 +69,22 @@ d. **Candidate-to-Job Fit Audit & Scoring:**
    - **Issue_Case (Contact Channel):** Classify as `Direct Hiring Email`, `Founder/Manager Email`, `General Role Email`, or `Apply via Portal Only`.
    - **UI_Style_Notes (Fit Summary):** Record matched skills, key requirements, and any gap/note concisely.
 
-e. **Tailored Application Email & Short Message Generation:**
-   **STRICT: Never use the em-dash character `—` anywhere in subjects, emails, or short messages; use commas, periods, or `-` instead.**
+e. **Tailored Application Email & Short Message Generation (using the `cold-email` skill):**
+   Read and apply `./.agents/skills/cold-email/SKILL.md` when writing all application emails and short messages (**STRICT: Never use the em-dash character `—` anywhere in subjects, emails, or short messages; use commas, periods, or `-` instead**):
+   - **Core `cold-email` Rules for Every Application:**
+     - **Write like a peer, not a form letter:** Use contractions, stay ruthlessly short, and cut any sentence that doesn't earn its place.
+     - **Lead with their world:** "You/your" should dominate over "I/we." Never open with `"I hope this email finds you well"`, `"I came across your job posting"`, or `"My name is X and I am applying for..."`.
+     - **One proof point beats ten features:** Avoid dumping your full resume. Connect one or two real projects/metrics from `Data.json` (`portfolio.summary`, `caseStudies`, `jobSearch.resumeData`) directly to the exact problem or stack in their job post. Must pass the **swap test** (wouldn't fit another company if only the company name changed).
+     - **Zero AI tells or jargon:** No `"synergy"`, `"leverage"`, `"passionate self-starter"`, `"best-in-class"`, `"It's not X, it's Y"` contrast reveals, self-answered questions, or colon reveals. Plain text only (at most one portfolio/resume link).
    - **Email (`Email Pitch`, formatted for `OutreachUI` `splitEmailPitch`):**
-     1. **Subject line:** `Subject: Application for {Role} - {owner.name} ({Top 2-3 Matched Skills})`
+     1. **Subject line:** Short, lowercase, internal-looking — **2-4 words, no punctuation tricks or keyword-stuffed parentheses** (e.g., `Subject: {role} role`, `Subject: nextjs engineer opening`, `Subject: frontend role at {company}`).
      2. **Blank line** (`\n\n`)
      3. **Salutation:** `Hi {Hiring Manager Name or Company Team},` (followed by `\n\n`)
-     4. **Company-Specific Hook:** 1-2 sentences referencing the specific role and a real detail about the company's product, stack, or mission from their job post/website (followed by `\n\n`)
-     5. **Tailored Fit Bullets (2-3 `- ...` points):** Lead with a short line (e.g., `A quick snapshot of how my background aligns with what you are looking for:`) followed by 2-3 concise bullets mapping real skills/projects from `Data.json` (`portfolio.summary`, `caseStudies`, resume) to their stated job requirements (followed by `\n\n`)
-     6. **Portfolio & CTA:** Share `portfolio.website` (and `jobSearch.resumeUrl` if provided) with a low-friction CTA for a 10-15 minute intro call (followed by `\n\n`)
-     7. **Closing:** Use `signature.emailClosing` from `./Data.json`.
+     4. **Observation -> Problem -> Proof:** 1-2 tight sentences connecting a real detail from their job post/product/stack to the problem they are hiring to solve, followed by 1-2 concise `- ...` bullets (or 2 crisp lines) showing your closest real proof point from `Data.json` / resume (followed by `\n\n`).
+     5. **Portfolio & Low-Friction Ask:** Share `portfolio.website` (and `jobSearch.resumeUrl` if provided) with one easy-to-answer CTA (e.g., `"Open to a quick 15-minute chat this week?"` or a 1/2/3 reply option) (followed by `\n\n`).
+     6. **Closing:** Use `signature.emailClosing` from `./Data.json`.
    - **Short DM / WhatsApp / LinkedIn Note (`WhatsApp Pitch`):**
-     2-3 short lines mentioning the `{Role}`, top matched skill/experience, `portfolio.website`, and `signature.whatsappClosing` from `./Data.json`. Never print `"pending"` placeholders.
+     2-3 short, conversational lines mentioning the `{Role}`, your single strongest matching proof point, `portfolio.website`, and `signature.whatsappClosing` from `./Data.json`. Never print `"pending"` placeholders.
 
 ## 4. Output Folder & File Layout (`./Jobs/DD-MM-YYYY/`)
 Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example, `./Jobs/10-12-2026/`) and save **two files** inside it:
