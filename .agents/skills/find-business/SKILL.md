@@ -1,6 +1,6 @@
 ---
 name: find-business
-description: International multi-region prospect generator - excludes pharmacies/clinics, focuses on phone/email + website issues
+description: International multi-region prospect generator - excludes pharmacies/clinics and prospects without email, focuses on email/phone + website issues
 ---
 
 # International Multi-Region Prospect & Pitch Generator
@@ -33,12 +33,12 @@ d. **Search Queries (6-8 per region):**
    Skip any query that fails and continue.
 e. **Extraction & Deep Contact Lookup:** Extract Name, Website URL, Phone, and Email.
    - Do **not** stop at the homepage: also check `/contact`, `/contact-us`, `/about`, `/locations`, and footer links, extracting both `tel:`/`mailto:` links and plain-text phone numbers/emails.
-   - If Phone or Email is still missing, run a targeted search (`"{name} {city}" phone email`) before falling back to `"not listed"`.
+   - If Phone or Email is still missing, run a targeted search (`"{name} {city}" phone email`). If Phone is still missing, fall back to `"not listed"`. **If Email is still missing, exclude/skip the prospect (never fall back to `"not listed"` for Email).**
    - **Email MX & Activity Flag:** For every extracted email, query its domain's DNS MX records and flag it in brackets:
      - `[Active MX]` if the domain has valid MX records
      - `[Active MX - Role]` if MX is active but the address is a non-outreach role (e.g., `press@`, `noreply@`)
      - `[Dead MX]` if the domain has no MX records or fails DNS resolution
-   - Prioritize prospects that have at least a working Phone or Email so they are ready for outreach. Keep active entries (not "permanently closed"). **Exclude pharmacies and clinics.**
+   - **Email Required (Hard Filter):** Exclude any prospect that does not have an extracted email address (do not save `"not listed"` or empty email rows). Keep active entries (not "permanently closed"). **Exclude pharmacies and clinics.**
 f. **Cross-Run Deduplication (`seen_businesses.csv`) & 30-Client Target:**
    - **Auto-Sync Before & After Every Run:** Rebuild `./ClientData/seen_businesses.csv` by scanning all existing `./ClientData/*/multi_region_prospects_*.csv` files. If the user deletes any `ClientData/{Date}` folder or CSV file, its businesses are automatically removed from `seen_businesses.csv` on the next run.
    - **Skip Already-Seen Businesses:** Skip any prospect whose normalized `Name + City` or `Domain` is already in `seen_businesses.csv`.

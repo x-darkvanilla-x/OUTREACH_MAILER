@@ -1,6 +1,6 @@
 ---
 name: find-job
-description: Reads candidate profile from Data.json (and optional resume), finds matching open job postings with hiring/HR contact emails, verifies MX records, and writes tailored application emails compatible with OutreachUI.
+description: Reads candidate profile from Data.json (and optional resume), finds matching open job postings with verified hiring/HR contact emails (excludes postings without email), verifies MX records, and writes tailored application emails compatible with OutreachUI.
 ---
 
 # Job Finder & Tailored Application Email Generator
@@ -45,12 +45,12 @@ b. **Extraction & Deep Hiring Contact Lookup:**
    For each relevant job posting, extract:
    - `Company Name`, `Role Title`, `Job Posting URL`, `Location / Work Mode`, `Platform` (e.g., `Greenhouse`, `Lever`, `Ashby`, `Wellfound`, `LinkedIn`, `Company Careers`), `Salary / Type` (if listed), and `Key Requirements`.
    - **Do not stop at the job board, and never guess emails:** Check the company's live `/careers`, `/about`, `/team`, `/contact`, and footer links (via `mailto:` or visible page text) for a real hiring email (`careers@`, `jobs@`, `talent@`, `hr@`, `hiring@`, or a named hiring manager/founder/CTO email) and phone number. **Never include an email address unless it is directly verified on the company's live page or official job post** (avoid unverified search-summary guesses that bounce with `550 5.1.1 User does not exist`).
-   - If email is still missing, run a targeted search (`"{company}" "careers@" OR "jobs@" OR "hr@"` or `"{company}" founder OR "hiring manager" email`) and verify the address on the source page before falling back to `"not listed"`.
+   - If email is still missing, run a targeted search (`"{company}" "careers@" OR "jobs@" OR "hr@"` or `"{company}" founder OR "hiring manager" email`) and verify the address on the source page. **If no verified email is found, exclude/skip the job posting (never fall back to `"not listed"`).**
    - **Email MX & Activity Flag:** For every extracted email, query its domain's DNS MX records and flag it in brackets:
      - `[Active MX]` if the domain has valid MX records and the address is a hiring/founder/manager/contact email
      - `[Active MX - Role]` if MX is active but the address is a generic non-hiring role (e.g., `info@`, `support@`, `noreply@`)
      - `[Dead MX]` if the domain has no MX records or fails DNS resolution
-   - Prioritize postings that have an `[Active MX]` email so they are ready to send via `OutreachUI`.
+   - **Email Required (Hard Filter):** Exclude any job posting that does not have a verified email address (prefer `[Active MX]` emails so every saved row is ready to send via `OutreachUI`; never save rows without an email).
 
 c. **Cross-Run Deduplication (`seen_jobs.csv`) & Target Count:**
    - **Store deduplication log in `./Jobs/history/seen_jobs.csv`:** Keep it in `./Jobs/history/` so it stays separate from date-stamped job runs.
@@ -66,7 +66,7 @@ d. **Candidate-to-Job Fit Audit & Scoring:**
      - `Tier 1 - Strong Fit` (`80-100`)
      - `Tier 2 - Good Fit` (`60-79`)
      - `Tier 3 - Stretch` (`<60`)
-   - **Issue_Case (Contact Channel):** Classify as `Direct Hiring Email`, `Founder/Manager Email`, `General Role Email`, or `Apply via Portal Only`.
+   - **Issue_Case (Contact Channel):** Classify as `Direct Hiring Email`, `Founder/Manager Email`, or `General Role Email`.
    - **UI_Style_Notes (Fit Summary):** Record matched skills, key requirements, and any gap/note concisely.
 
 e. **Tailored Application Email & Short Message Generation (using the `cold-email` skill):**
@@ -95,7 +95,7 @@ Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example
    - Field mapping:
      - `Name`: `{Company Name} - {Role}`
      - `Phone`: Hiring/company phone or `"not listed"`
-     - `Email`: Extracted email with `[Active MX]` / `[Active MX - Role]` / `[Dead MX]` tag, or `"not listed"`
+     - `Email`: Extracted email with `[Active MX]` / `[Active MX - Role]` / `[Dead MX]` tag (required; exclude postings without an email)
      - `Website`: Job Posting URL (or company careers URL)
      - `Niche`: `{Role Title}`
      - `City`: Job city or `"Remote"`
@@ -103,7 +103,7 @@ Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example
      - `Platform`: Job board/source (e.g., `Greenhouse`, `Wellfound`, `Company Careers`)
      - `Load_Time_Ms`: Compensation / Work Mode (e.g., `Remote | Full-time` or `"N/A"`)
      - `UI_Style_Notes`: Matched skills & fit summary
-     - `Issue_Case`: Contact channel (`Direct Hiring Email`, `Founder/Manager Email`, `General Role Email`, `Apply via Portal Only`)
+     - `Issue_Case`: Contact channel (`Direct Hiring Email`, `Founder/Manager Email`, `General Role Email`)
      - `Score`: `0-100`
      - `Tier`: `Tier 1 - Strong Fit` / `Tier 2 - Good Fit` / `Tier 3 - Stretch`
      - `WhatsApp Pitch`: Short LinkedIn/WhatsApp outreach note
