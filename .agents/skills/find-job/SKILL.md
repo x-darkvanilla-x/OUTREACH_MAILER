@@ -69,22 +69,21 @@ d. **Candidate-to-Job Fit Audit & Scoring:**
    - **Issue_Case (Contact Channel):** Classify as `Direct Hiring Email`, `Founder/Manager Email`, or `General Role Email`.
    - **UI_Style_Notes (Fit Summary):** Record matched skills, key requirements, and any gap/note concisely.
 
-e. **Tailored Application Email & Short Message Generation (using the `cold-email` skill):**
-   Read and apply `./.agents/skills/cold-email/SKILL.md` when writing all application emails and short messages (**STRICT: Never use the em-dash character `—` anywhere in subjects, emails, or short messages; use commas, periods, or `-` instead**):
-   - **Core `cold-email` Rules for Every Application:**
-     - **Write like a peer, not a form letter:** Use contractions, stay ruthlessly short, and cut any sentence that doesn't earn its place.
-     - **Lead with their world:** "You/your" should dominate over "I/we." Never open with `"I hope this email finds you well"`, `"I came across your job posting"`, or `"My name is X and I am applying for..."`.
-     - **One proof point beats ten features:** Avoid dumping your full resume. Connect one or two real projects/metrics from `Data.json` (`portfolio.summary`, `caseStudies`, `jobSearch.resumeData`) directly to the exact problem or stack in their job post. Must pass the **swap test** (wouldn't fit another company if only the company name changed).
-     - **Zero AI tells or jargon:** No `"synergy"`, `"leverage"`, `"passionate self-starter"`, `"best-in-class"`, `"It's not X, it's Y"` contrast reveals, self-answered questions, or colon reveals. Plain text only (at most one portfolio/resume link).
+e. **Tailored Application Email & Short Message Generation (Warm, Standout Application):**
+   Write every application email as a **proper, polished, memorable email** - NOT a dry cold-mail template or generic form letter - so it stands out in a hiring manager's inbox and doesn't go unnoticed (**STRICT: Never use the em-dash character `—` anywhere in subjects, emails, or short messages; use commas, periods, or `-` instead**):
+   - **Core Email Rules (Standout, Proper & Tailored):**
+     - **Warm, professional, human voice:** Sound like an engaged, capable candidate writing directly to a teammate or hiring lead - confident, polite, and easy to read, with proper email structure.
+     - **Lead with fit and real proof:** Connect 1-2 real projects, skills, or metrics from `Data.json` (`portfolio.summary`, `caseStudies`, `jobSearch.resumeData`) directly to the exact stack, product, or problem in their job post. Must pass the **swap test** (wouldn't fit another company if only the company name changed).
+     - **Zero generic filler or AI clichés:** Avoid buzzwords like `"synergy"`, `"leverage"`, `"passionate self-starter"`, `"best-in-class"`, `"It's not X, it's Y"`, or robotic openers. Plain text only (at most one portfolio/resume link alongside `portfolio.website`).
    - **Email (`Email Pitch`, formatted for `OutreachUI` `splitEmailPitch`):**
-     1. **Subject line:** Short, lowercase, internal-looking — **2-4 words, no punctuation tricks or keyword-stuffed parentheses** (e.g., `Subject: {role} role`, `Subject: nextjs engineer opening`, `Subject: frontend role at {company}`).
+     1. **Catchy, Specific Subject Line:** Write a clear, compelling Title-Case subject line (4-8 words, under 60 chars, no emojis or ALL CAPS) that highlights the role and your strongest hook so it doesn't get lost in the inbox (e.g., `Subject: {Role} at {Company} - {Top Skill/Proof}`, `Subject: Ready to Ship for {Company}'s {Role}`, `Subject: {Years} {Role} Interested in {Company}`).
      2. **Blank line** (`\n\n`)
-     3. **Salutation:** `Hi {Hiring Manager Name or Company Team},` (followed by `\n\n`)
-     4. **Observation -> Problem -> Proof:** 1-2 tight sentences connecting a real detail from their job post/product/stack to the problem they are hiring to solve, followed by 1-2 concise `- ...` bullets (or 2 crisp lines) showing your closest real proof point from `Data.json` / resume (followed by `\n\n`).
-     5. **Portfolio & Low-Friction Ask:** Share `portfolio.website` (and `jobSearch.resumeUrl` if provided) with one easy-to-answer CTA (e.g., `"Open to a quick 15-minute chat this week?"` or a 1/2/3 reply option) (followed by `\n\n`).
-     6. **Closing:** Use `signature.emailClosing` from `./Data.json`.
+     3. **Proper Salutation:** `Hi {Hiring Manager Name or Company Team},` (followed by `\n\n`)
+     4. **Engaging Opening & Tailored Proof:** Start with a warm, specific 1-2 sentence hook showing why their `{Role}` / product caught your attention, followed by 1-2 concise `- ...` bullets (or 2 crisp sentences) highlighting your closest real achievements/projects from `Data.json` / resume that solve what they're hiring for (followed by `\n\n`).
+     5. **Portfolio, Availability & Polite CTA:** Share `portfolio.website` (and `jobSearch.resumeUrl` if provided), mention availability (`jobSearch.noticePeriod` if relevant), and close with a polite, clear call-to-action (e.g., `"I'd love to share more or hop on a quick 15-minute intro call this week if the role is still open."`) (followed by `\n\n`).
+     6. **Proper Regards & Signature:** Always end with a warm, professional sign-off such as `Best regards,` or `Warm regards,` (prepend it if `signature.emailClosing` doesn't already include one), followed on the next lines by `signature.emailClosing` from `./Data.json`.
    - **Short DM / WhatsApp / LinkedIn Note (`WhatsApp Pitch`):**
-     2-3 short, conversational lines mentioning the `{Role}`, your single strongest matching proof point, `portfolio.website`, and `signature.whatsappClosing` from `./Data.json`. Never print `"pending"` placeholders.
+     2-3 short, warm, conversational lines mentioning the `{Role}`, your single strongest matching proof point, `portfolio.website`, and `signature.whatsappClosing` from `./Data.json`. Never print `"pending"` placeholders.
 
 ## 4. Output Folder & File Layout (`./Jobs/DD-MM-YYYY/`)
 Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example, `./Jobs/10-12-2026/`) and save **two files** inside it:
