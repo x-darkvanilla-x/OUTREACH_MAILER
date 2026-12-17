@@ -40,7 +40,7 @@ e. **Extraction & Deep Contact Lookup:** Extract Name, Website URL, Phone, and E
      - `[Dead MX]` if the domain has no MX records or fails DNS resolution
    - **Email Required (Hard Filter):** Exclude any prospect that does not have an extracted email address (do not save `"not listed"` or empty email rows). Keep active entries (not "permanently closed"). **Exclude pharmacies and clinics.**
 f. **Cross-Run Deduplication (`seen_businesses.csv`) & 30-Client Target:**
-   - **Auto-Sync Before & After Every Run:** Rebuild `./ClientData/seen_businesses.csv` by scanning all existing `./ClientData/*/multi_region_prospects_*.csv` files. If the user deletes any `ClientData/{Date}` folder or CSV file, its businesses are automatically removed from `seen_businesses.csv` on the next run.
+   - **Auto-Sync Before & After Every Run:** Rebuild `./ClientData/seen_businesses.csv` by scanning all existing `./ClientData/*/*.csv` files. If the user deletes any `ClientData/{Date}` folder or CSV file, its businesses are automatically removed from `seen_businesses.csv` on the next run.
    - **Skip Already-Seen Businesses:** Skip any prospect whose normalized `Name + City` or `Domain` is already in `seen_businesses.csv`.
    - **30-Client Target:** Deduplicate within the current run by `Name + City`. **Always collect 10 unique fresh prospects per region (30 clients total per run)** (or 30 total across the user's requested regions/cities).
    - After saving the new CSV, re-sync `./ClientData/seen_businesses.csv` so the new 30 prospects are recorded.
@@ -66,16 +66,16 @@ i. **Pitch Generation (Email & WhatsApp - Warm, Standout Outreach):**
      2. **Proper Salutation** (followed by `\n\n`): `Hi {Name} team,` (or owner's first name if known).
      3. **Engaging Opening & Real Audit Insight:** Open warmly by acknowledging their business/work, then clearly point out the **highest-impact real faults** detected on their `{Platform}` site in 2-3 crisp sentences or 2 concise `- ...` bullets - e.g., missing mobile viewport, exact slow load time (`Load_Time_Ms >= 1000`, e.g., `2.8s`), `Case A/B/C` first-screen tap-to-call/booking gap, missing sticky Call/Book CTA, or missing `<h1>`/meta description (for `Case D`, note 1-2 concrete mobile hero/sticky CTA uplifts). Never use generic boilerplate.
      4. **Value & Polite Call-to-Action:** Offer a helpful, low-friction next step - e.g., sharing `portfolio.freeOffer` + `portfolio.website` from `./Data.json` and asking politely if they'd like a quick 2-minute walkthrough or preview.
-     5. **Quick-Copy Contact Block (in TXT, outside message body):** Always show `Copy Email: {email}` and `Copy Phone: {phone}` at the top of each prospect block in `pitches_*.txt` for 1-click copying. Never print `"pending"` inside the sendable email or WhatsApp text.
+     5. **Quick-Copy Contact Block (in TXT, outside message body):** Always show `Copy Email: {email}` and `Copy Phone: {phone}` at the top of each prospect block in the `HH-MM-SS.txt` pitch file for 1-click copying. Never print `"pending"` inside the sendable email or WhatsApp text.
      6. **Proper Regards & Signature (multi-line):** Always end with a warm, professional sign-off such as `Best regards,` or `Warm regards,` (prepend it if `signature.emailClosing` doesn't already include one), followed on the next lines by `signature.emailClosing` from `./Data.json`.
    - **WhatsApp Message (`WhatsApp Pitch`):** (~2-3 short lines, warm and conversational, zero AI tells) Mention the top 1-2 specific issues found on their site (e.g., load time, hidden tap-to-call/booking CTA, or missing SEO tags) with a polite reply ask and `signature.whatsappClosing` from `./Data.json`. Never print `"pending"` placeholders.
 
 ## 4. Output Folder & File Layout (`./ClientData/`)
 Create a date-stamped folder under `./ClientData/` using **`DD-MM-YYYY`** (for example, `./ClientData/09-12-2026/`) and save **two files** inside it:
 
-1. **Prospect Data CSV:** `./ClientData/DD-MM-YYYY/multi_region_prospects_YYYYMMDD_HHMMSS.csv`
+1. **Prospect Data CSV:** `./ClientData/DD-MM-YYYY/HH-MM-SS.csv`
    - Columns: `Name,Phone,Email,Website,Niche,City,Region,Platform,Load_Time_Ms,UI_Style_Notes,Issue_Case,Score,Tier,WhatsApp Pitch,Email Pitch`
-2. **Pitch Data File:** `./ClientData/DD-MM-YYYY/pitches_YYYYMMDD_HHMMSS.txt`
+2. **Pitch Data File:** `./ClientData/DD-MM-YYYY/HH-MM-SS.txt`
    - Dedicated file containing every prospect's quick-copy contact info and ready-to-send outreach copy.
 
 ## 5. Activity Log

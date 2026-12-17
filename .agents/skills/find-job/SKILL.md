@@ -54,7 +54,7 @@ b. **Extraction & Deep Hiring Contact Lookup:**
 
 c. **Cross-Run Deduplication (`seen_jobs.csv`) & Target Count:**
    - **Store deduplication log in `./Jobs/history/seen_jobs.csv`:** Keep it in `./Jobs/history/` so it stays separate from date-stamped job runs.
-   - **Auto-Sync Before & After Every Run:** Rebuild `./Jobs/history/seen_jobs.csv` by scanning all existing `./Jobs/*/jobs_*.csv` files. If the user deletes a `Jobs/{Date}` folder or `jobs_*.csv` file, its jobs are automatically eligible again on the next run.
+   - **Auto-Sync Before & After Every Run:** Rebuild `./Jobs/history/seen_jobs.csv` by scanning all existing `./Jobs/*/*.csv` files. If the user deletes a `Jobs/{Date}` folder or CSV file, its jobs are automatically eligible again on the next run.
    - **Skip Already-Seen Jobs:** Skip any posting whose normalized `Company + Role` or `Job URL` is already in `seen_jobs.csv`.
    - **Target:** Deduplicate within the current run and collect **15-20 fresh, high-fit jobs per run** (or the user's requested count).
    - After saving the new CSV, re-sync `./Jobs/history/seen_jobs.csv`.
@@ -88,7 +88,7 @@ e. **Tailored Application Email & Short Message Generation (Warm, Standout Appli
 ## 4. Output Folder & File Layout (`./Jobs/DD-MM-YYYY/`)
 Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example, `./Jobs/10-12-2026/`) and save **two files** inside it:
 
-1. **Jobs CSV (`OutreachUI`-Compatible):** `./Jobs/DD-MM-YYYY/jobs_YYYYMMDD_HHMMSS.csv`
+1. **Jobs CSV (`OutreachUI`-Compatible):** `./Jobs/DD-MM-YYYY/HH-MM-SS.csv`
    - Exact columns expected by `OutreachUI`:
      `Name,Phone,Email,Website,Niche,City,Region,Platform,Load_Time_Ms,UI_Style_Notes,Issue_Case,Score,Tier,WhatsApp Pitch,Email Pitch`
    - Field mapping:
@@ -107,7 +107,7 @@ Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example
      - `Tier`: `Tier 1 - Strong Fit` / `Tier 2 - Good Fit` / `Tier 3 - Stretch`
      - `WhatsApp Pitch`: Short LinkedIn/WhatsApp outreach note
      - `Email Pitch`: Full email starting with `Subject: ...` followed by `\n\n` and the email body
-2. **Application Emails TXT:** `./Jobs/DD-MM-YYYY/job_emails_YYYYMMDD_HHMMSS.txt`
+2. **Application Emails TXT:** `./Jobs/DD-MM-YYYY/HH-MM-SS.txt`
    - Dedicated file containing quick-copy `Copy Email:`, `Job URL:`, `Fit Notes:`, ready-to-send email copy, and short DM for every job.
 
 ## 5. Activity Log
