@@ -47,6 +47,11 @@ Prospect discovery, job application outreach, MX/UI audits, and a desktop compos
 4. **Launch the Mailer UI:**
    Double-click `OutreachUI.exe` (or run `npm start` inside `outreach-ui/`), then open **Settings** in the UI to enter your Gmail address and 16-character Google App Password.
 
+   To verify or rebuild `OutreachUI.exe` from [outreach-ui/OutreachUILauncher.cs](outreach-ui/OutreachUILauncher.cs) on Windows:
+   ```powershell
+   C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /target:exe /optimize /out:OutreachUI.exe outreach-ui\OutreachUILauncher.cs
+   ```
+
 5. **Generate Leads or Job Applications:**
    - Run `/find-business` (or `/find-business Cafe in London`) for client outreach.
    - Run `/find-job` (or `/find-job Frontend Developer Remote`) for job applications.
