@@ -110,6 +110,29 @@ Create a date-stamped folder under `./Jobs/` using **`DD-MM-YYYY`** (for example
 2. **Application Emails TXT:** `./Jobs/DD-MM-YYYY/HH-MM-SS.txt`
    - Dedicated file containing quick-copy `Copy Email:`, `Job URL:`, `Fit Notes:`, ready-to-send email copy, and short DM for every job.
 
-## 5. Activity Log
+## 5. Spam Check & Auto-Rewrite (Run After Writing CSV + TXT)
+
+After saving both files, run the spam scorer on the CSV (preferred — has clean `Name`/`Email` columns):
+
+```bash
+python3 ${CLAUDE_SKILL_DIR}/../spam-check/scripts/spam_score.py ./Jobs/DD-MM-YYYY/HH-MM-SS.csv
+```
+
+`${CLAUDE_SKILL_DIR}` is this skill's folder; resolve `../spam-check/scripts/spam_score.py` to the absolute path before running.
+
+**Rewrite rule:** For every row with a score of **26 or above (HIGH / VERY HIGH RISK)**, or any row with a `[Dead MX]` tag:
+- **Dead MX row:** drop it from the CSV and TXT entirely (the email will never deliver).
+- **HIGH/VERY HIGH score:** rewrite the `Email Pitch` (and the matching block in the TXT) in-place. Keep the same 4-5 block structure, the tailored proof points, and the CTA. Only fix what was flagged: remove trigger words, replace AI cliches, drop ALL-CAPS words, add a proper closing if missing, shorten the subject to under 60 chars, remove HTML tags, reduce links to max 2, and replace any em-dash. Do not change the overall angle or proof points.
+- After rewriting, re-run `spam_score.py` on the CSV. All remaining rows should score **≤ 25**. If any row still exceeds 25 after one rewrite pass, flag it in the run summary instead of looping.
+
+**Run summary (append to the chat, not to the file):**
+```
+Spam check: N emails scanned
+  - Rewritten: X (list names)
+  - Dropped (Dead MX): Y (list names)
+  - Remaining HIGH-risk: Z (list names, if any)
+```
+
+## 6. Activity Log
 - If `./brand/assets.md` exists, append one line:
   `jobs refreshed YYYY-MM-DD - role=X, location=Y, rows=W`
