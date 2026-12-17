@@ -13,6 +13,47 @@ const app = express();
 app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+const LOG_LIMIT = 300;
+const logBuffer = [];
+const sseClients = new Set();
+
+function addLog(level, message) {
+  const entry = {
+    ts: new Date().toISOString(),
+    level: level || 'info',
+    message: String(message || ''),
+  };
+  logBuffer.push(entry);
+  if (logBuffer.length > LOG_LIMIT) logBuffer.shift();
+  const timeStr = new Date(entry.ts).toLocaleTimeString('en-GB', { hour12: false });
+  const line = `[${timeStr}] [${entry.level.toUpperCase()}] ${entry.message}`;
+  if (entry.level === 'error') console.error(line);
+  else console.log(line);
+  const payload = `data: ${JSON.stringify(entry)}\n\n`;
+  for (const client of sseClients) {
+    try {
+      client.write(payload);
+    } catch {
+      sseClients.delete(client);
+    }
+  }
+}
+
+app.get('/api/logs', (req, res) => {
+  res.json({ logs: logBuffer });
+});
+
+app.get('/api/logs/stream', (req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    Connection: 'keep-alive',
+  });
+  res.write(`event: init\ndata: ${JSON.stringify(logBuffer)}\n\n`);
+  sseClients.add(res);
+  req.on('close', () => sseClients.delete(res));
+});
+
 // Resolve ClientData / Jobs directories (supports running from outreach-ui or workspace root)
 function findDefaultDataDir(folderName) {
   const candidates = [
@@ -325,6 +366,7 @@ app.get('/api/files', (req, res) => {
     }
   }
   files.sort((a, b) => b.mtimeMs - a.mtimeMs);
+  addLog('info', `Scanned ${mode} folder: found ${files.length} CSV file(s) in ${baseDir}`);
   res.json({ dir: baseDir, mode, exists: true, files });
 });
 
@@ -407,6 +449,7 @@ app.get('/api/prospects', (req, res) => {
       historyAt: saved?.at || null,
     };
   });
+  addLog('info', `Loaded ${prospects.length} prospect(s) from ${path.basename(filePath)}`);
   res.json({ file: filePath, total: prospects.length, prospects });
 });
 
@@ -525,7 +568,13 @@ function verifyEmailMailbox(email, timeoutMs = 5000) {
     if (at < 1) return resolve({ valid: false, code: 400, message: 'Invalid email format' });
     const domain = clean.slice(at + 1);
     dns.resolveMx(domain, (err, mx) => {
-      if (err || !mx || !mx.length) {
+      if (err) {
+        if (err.code === 'ENODATA' || err.code === 'ENOTFOUND') {
+          return resolve({ valid: false, code: 550, message: `No MX record for ${domain}` });
+        }
+        return resolve({ valid: 'unknown', code: 0, message: `DNS lookup failed (${err.code || 'error'}): ${err.message}` });
+      }
+      if (!mx || !mx.length) {
         return resolve({ valid: false, code: 550, message: `No MX record for ${domain}` });
       }
       const host = mx.sort((a, b) => a.priority - b.priority)[0].exchange;
@@ -588,6 +637,7 @@ app.post('/api/verify-email', async (req, res) => {
     const r = await verifyEmailMailbox(e);
     const status = r.valid === false ? 'invalid' : (r.valid === true ? 'valid' : 'unknown');
     cache[e.toLowerCase()] = { status, code: r.code, message: r.message, at: new Date().toISOString() };
+    addLog(status === 'invalid' ? 'warn' : 'info', `Verify ${e} -> ${status} (${r.message})`);
     results.push({ email: e, status, ...r });
   }
   saveVerifyCache(modeDir, cache);
@@ -602,6 +652,7 @@ app.post('/api/send', async (req, res) => {
   const finalAttachments = withResumeAttachment(attachments, attachResume, activeMode);
   const toList = Array.isArray(to) ? to.filter((e) => e && e.includes('@')) : String(to || '').split(',').map((s) => s.trim()).filter((e) => e && e.includes('@'));
   if (!toList.length) {
+    addLog('warn', `Send aborted for "${name || key}": no valid recipient email.`);
     return res.status(400).json({ error: 'No valid recipient email address for this prospect.' });
   }
   const toStr = toList.join(', ');
@@ -612,28 +663,36 @@ app.post('/api/send', async (req, res) => {
   if (cfg.dryRun) {
     history[key] = { status: 'dry_run_sent', to: toStr, cc: ccStr, bcc: bccStr, subject, name, at: new Date().toISOString() };
     saveHistory(modeDir, history);
+    addLog('info', `[DRY RUN] Logged email for ${name || key} -> ${toStr} ("${subject}")`);
     return res.json({ ok: true, dryRun: true, message: `Dry-run logged for ${toStr} (no real email sent).` });
   }
 
   if (!cfg.smtpUser || !cfg.smtpPass) {
+    addLog('error', `Send failed for ${toStr}: SMTP credentials not set.`);
     return res.status(400).json({ error: 'SMTP credentials not set. Open Settings (gear icon) to enter your Gmail + App Password.' });
   }
 
   if (req.body?.verifyBeforeSend !== false) {
     const cache = loadVerifyCache(modeDir);
     for (const addr of toList) {
+      addLog('info', `Verifying mailbox before send: ${addr}`);
       const check = await verifyEmailMailbox(addr);
       const status = check.valid === false ? 'invalid' : (check.valid === true ? 'valid' : 'unknown');
       cache[addr.toLowerCase()] = { status, code: check.code, message: check.message, at: new Date().toISOString() };
       if (check.valid === false) {
         saveVerifyCache(modeDir, cache);
+        addLog('error', `Blocked send to ${addr}: Mailbox rejected (${check.code}) - ${check.message}`);
         return res.status(400).json({ error: `Mailbox rejected (${check.code}): ${addr} - ${check.message}`, bouncedEmail: addr });
+      }
+      if (status === 'unknown') {
+        addLog('warn', `Verification inconclusive for ${addr} (${check.message}); proceeding with SMTP send.`);
       }
     }
     saveVerifyCache(modeDir, cache);
   }
 
   try {
+    addLog('info', `Sending email via ${cfg.smtpHost || 'smtp.gmail.com'}:${Number(cfg.smtpPort) || 465} to ${toStr}...`);
     const transporter = nodemailer.createTransport({
       host: cfg.smtpHost || 'smtp.gmail.com',
       port: Number(cfg.smtpPort) || 465,
@@ -648,8 +707,10 @@ app.post('/api/send', async (req, res) => {
     const info = await transporter.sendMail(mailOpts);
     history[key] = { status: 'sent', to: toStr, cc: ccStr, bcc: bccStr, subject, name, messageId: info.messageId, at: new Date().toISOString() };
     saveHistory(modeDir, history);
+    addLog('success', `Email sent to ${toStr} (Message-ID: ${info.messageId})`);
     res.json({ ok: true, dryRun: false, messageId: info.messageId, message: `Email sent to ${toStr}!` });
   } catch (err) {
+    addLog('error', `SMTP send failed for ${toStr}: ${err.message || 'Unknown error'}`);
     res.status(500).json({ error: err.message || 'Failed to send email via Nodemailer.' });
   }
 });
@@ -661,6 +722,7 @@ app.post('/api/skip', (req, res) => {
   const history = loadHistory(modeDir);
   history[key] = { status: 'dont_send', name, at: new Date().toISOString() };
   saveHistory(modeDir, history);
+  addLog('info', `Skipped "${name || key}" (marked Don't send)`);
   res.json({ ok: true });
 });
 
@@ -687,12 +749,14 @@ app.post('/api/draft', async (req, res) => {
         mailOpts,
       });
     } catch (err) {
+      addLog('error', `Failed to save Gmail draft for ${name}: ${err.message}`);
       return res.status(500).json({ error: err.message || 'Failed to save draft to Gmail.' });
     }
   }
 
   history[key] = { status: 'draft', name, to: toStr, cc: ccStr, bcc: bccStr, subject, body, at: new Date().toISOString() };
   saveHistory(modeDir, history);
+  addLog('info', cfg.dryRun ? `[DRY RUN] Saved local draft for ${name}` : `Saved Gmail draft for ${name}`);
   res.json({
     ok: true,
     message: cfg.dryRun ? `Saved local draft for ${name} (Dry-Run mode)` : `Saved draft in Gmail for ${name}!`,
@@ -746,6 +810,7 @@ app.post('/api/config', (req, res) => {
   if (body.hideNoPhone !== undefined) update.hideNoPhone = Boolean(body.hideNoPhone);
   if (body.hideInvalidEmail !== undefined) update.hideInvalidEmail = Boolean(body.hideInvalidEmail);
   const saved = saveConfig(update);
+  addLog('info', `Settings updated (dryRun=${saved.dryRun}, smtpUser=${saved.smtpUser || 'unset'})`);
   res.json({
     ok: true,
     dryRun: saved.dryRun,
@@ -760,7 +825,7 @@ app.post('/api/config', (req, res) => {
 const PORT = Number(process.env.PORT) || 3456;
 const server = app.listen(PORT, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}`;
-  console.log(`Outreach Swipe UI running at ${url}`);
+  addLog('success', `Outreach Swipe UI running at ${url}`);
   if (process.env.NO_OPEN !== '1') {
     exec(`start "" "${url}"`);
   }

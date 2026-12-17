@@ -406,6 +406,72 @@
       border-radius: 14px;
       box-shadow: 0 20px 50px rgba(0,0,0,0.3);
     }
+
+    .console-drawer {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      z-index: 95;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      display: none;
+      flex-direction: column;
+      max-height: 260px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+    }
+    .console-drawer.open { display: flex; }
+    .console-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid #1e293b;
+      background: #1e293b;
+      border-radius: 11px 11px 0 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .console-actions { display: flex; gap: 6px; }
+    .console-actions button {
+      padding: 3px 8px;
+      font-size: 11px;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .console-actions button:hover { background: #475569; }
+    .console-body {
+      padding: 8px 12px;
+      overflow-y: auto;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .console-line { margin-bottom: 2px; }
+    .console-line .ts { color: #64748b; margin-right: 6px; }
+    .console-line.info .lvl { color: #38bdf8; }
+    .console-line.success .lvl { color: #4ade80; }
+    .console-line.warn .lvl { color: #fbbf24; }
+    .console-line.error .lvl { color: #f87171; }
+    .console-line.error { color: #fecaca; }
+    .console-toggle-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -453,6 +519,7 @@
           <button id="refreshFilesBtn">Rescan</button>
           <button id="verifyAllBtn" title="Check all emails in CSV for 550 bounces">Verify Emails</button>
           <button id="settingsBtn">Settings</button>
+          <button id="consoleToggleBtn" title="Show live server & send console">Console</button>
         </div>
 
         <button id="autoSendAllBtn" class="btn-send" style="width:100%;">Auto Send All Unsent</button>
@@ -470,6 +537,18 @@
   <input type="file" id="attachFileInput" multiple style="display:none;" />
   <input type="file" id="resumePdfInput" accept="application/pdf" style="display:none;" />
   <div class="toast" id="toast"></div>
+
+  <div class="console-drawer" id="consoleDrawer" aria-live="polite">
+    <div class="console-header">
+      <span>Console Output (Server &amp; Mailer)</span>
+      <div class="console-actions">
+        <button type="button" id="consoleCopyBtn">Copy</button>
+        <button type="button" id="consoleClearBtn">Clear</button>
+        <button type="button" id="consoleCloseBtn">Hide</button>
+      </div>
+    </div>
+    <div class="console-body" id="consoleBody"></div>
+  </div>
 
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
@@ -1396,7 +1475,90 @@
       showToast(`Auto-send finished${abortedTxt}: ${sentCount} sent, ${failCount} failed.`, 4500);
     };
 
+    const consoleDrawer = document.getElementById('consoleDrawer');
+    const consoleBody = document.getElementById('consoleBody');
+    const consoleToggleBtn = document.getElementById('consoleToggleBtn');
+    let consoleUnreadErrors = 0;
+
+    function updateConsoleBadge() {
+      const existing = consoleToggleBtn.querySelector('.console-toggle-badge');
+      if (existing) existing.remove();
+      if (consoleUnreadErrors > 0 && !consoleDrawer.classList.contains('open')) {
+        const b = document.createElement('span');
+        b.className = 'console-toggle-badge';
+        b.textContent = consoleUnreadErrors > 99 ? '99+' : String(consoleUnreadErrors);
+        consoleToggleBtn.appendChild(b);
+      }
+    }
+
+    function appendConsoleEntry(entry) {
+      const level = (entry.level || 'info').toLowerCase();
+      const div = document.createElement('div');
+      div.className = `console-line ${level}`;
+      const timeStr = entry.ts ? new Date(entry.ts).toLocaleTimeString('en-GB', { hour12: false }) : new Date().toLocaleTimeString('en-GB', { hour12: false });
+      const tsSpan = document.createElement('span');
+      tsSpan.className = 'ts';
+      tsSpan.textContent = `[${timeStr}]`;
+      const lvlSpan = document.createElement('span');
+      lvlSpan.className = 'lvl';
+      lvlSpan.textContent = `[${level.toUpperCase()}] `;
+      const msgSpan = document.createElement('span');
+      msgSpan.textContent = entry.message || '';
+      div.appendChild(tsSpan);
+      div.appendChild(lvlSpan);
+      div.appendChild(msgSpan);
+      consoleBody.appendChild(div);
+      while (consoleBody.children.length > 350) {
+        consoleBody.removeChild(consoleBody.firstChild);
+      }
+      consoleBody.scrollTop = consoleBody.scrollHeight;
+      if (level === 'error' && !consoleDrawer.classList.contains('open')) {
+        consoleUnreadErrors++;
+        updateConsoleBadge();
+      }
+    }
+
+    consoleToggleBtn.onclick = () => {
+      consoleDrawer.classList.toggle('open');
+      if (consoleDrawer.classList.contains('open')) {
+        consoleUnreadErrors = 0;
+        updateConsoleBadge();
+        consoleBody.scrollTop = consoleBody.scrollHeight;
+      }
+    };
+    document.getElementById('consoleCloseBtn').onclick = () => consoleDrawer.classList.remove('open');
+    document.getElementById('consoleClearBtn').onclick = () => {
+      consoleBody.innerHTML = '';
+      consoleUnreadErrors = 0;
+      updateConsoleBadge();
+    };
+    document.getElementById('consoleCopyBtn').onclick = async () => {
+      const text = Array.from(consoleBody.children).map((el) => el.textContent).join('\n');
+      await navigator.clipboard.writeText(text);
+      showToast('Copied console output');
+    };
+
+    function connectLogStream() {
+      try {
+        const es = new EventSource('/api/logs/stream');
+        es.addEventListener('init', (ev) => {
+          consoleBody.innerHTML = '';
+          const items = JSON.parse(ev.data || '[]');
+          items.forEach(appendConsoleEntry);
+        });
+        es.onmessage = (ev) => {
+          try {
+            appendConsoleEntry(JSON.parse(ev.data));
+          } catch {}
+        };
+        es.onerror = () => {
+          // EventSource auto-reconnects; no spam needed
+        };
+      } catch {}
+    }
+
     (async () => {
+      connectLogStream();
       await loadConfig();
       await loadFiles(false);
     })();
