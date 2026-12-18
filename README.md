@@ -18,6 +18,16 @@ Prospect discovery, job application outreach, MX/UI audits, and a desktop compos
   - Scores candidate-to-job fit (`0-100`) into tiers (`Tier 1 - Strong Fit`, `Tier 2 - Good Fit`, `Tier 3 - Stretch`) and writes tailored application emails compatible with `OutreachUI`.
   - Auto-syncs `Jobs/history/seen_jobs.csv` across `Jobs/*/jobs_*.csv` runs for cross-run deduplication.
 
+- **`/job-links` Skill (`.agents/skills/job-links/SKILL.md`):**
+  - Reads your expectations from `Data.json` (target roles, stack, work mode, locations, salary, experience, excluded companies) plus any prompt overrides.
+  - Searches live ATS boards, startup/remote job boards, and company career pages, verifies each posting is open and fits your expectations, and returns a ranked list of direct job links saved to `./JobLinks/`.
+  - Supports the **`no login`** modifier (e.g. `job links remote no login jobs`), which automatically runs `/no-login-jobs` to keep only directly fillable forms.
+
+- **`/no-login-jobs` Skill (`.agents/skills/no-login-jobs/SKILL.md`):**
+  - Depends on `/job-links` (reads your latest `JobLinks/` CSV, user-provided URLs, or runs a fresh `job-links` search).
+  - Follows each `Apply_Link` through any "Apply" button or redirect to the actual application form and excludes postings that require login, account creation, or OAuth.
+  - Saves verified no-login direct form links to `./JobLinks/` (compatible with `OutreachUI.exe` **Apply Jobs**).
+
 - **Outreach Mailer UI (`OutreachUI.exe` / `outreach-ui/`):**
   - **Clients & Jobs Modes:** Switch between **Clients** (`ClientData/`) and **Jobs** (`Jobs/`) with automatic CSV discovery.
   - **Auto-Attach Resume (`Jobs` Mode):** Detects `resume.pdf` in the workspace root (or lets you upload a PDF from the UI) and attaches it to job application emails.
@@ -54,7 +64,8 @@ Prospect discovery, job application outreach, MX/UI audits, and a desktop compos
 
 5. **Generate Leads or Job Applications:**
    - Run `/find-business` (or `/find-business Cafe in London`) for client outreach.
-   - Run `/find-job` (or `/find-job Frontend Developer Remote`) for job applications.
+   - Run `/find-job` (or `/find-job Frontend Developer Remote`) for job application emails.
+   - Run `/job-links` (or `job links remote no login jobs` / `/no-login-jobs`) for direct job links and no-login application forms.
 
 ## Roadmap
 

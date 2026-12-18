@@ -21,10 +21,15 @@
       --emerald: #b45309;
       --emerald-hover: #92400e;
     }
+    body.apply-jobs-mode {
+      --bg-grad: radial-gradient(circle at 20% 20%, #2563eb 0%, #1e40af 55%, #1e1b4b 100%);
+      --emerald: #2563eb;
+      --emerald-hover: #1d4ed8;
+    }
     .mode-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
       background: #f3f4f6;
       padding: 4px;
       border-radius: 10px;
@@ -32,10 +37,10 @@
     .mode-switch button {
       border: none;
       background: transparent;
-      padding: 7px 10px;
+      padding: 7px 6px;
       border-radius: 7px;
       font-weight: 600;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--muted);
     }
     .mode-switch button.active.clients {
@@ -45,6 +50,165 @@
     .mode-switch button.active.jobs {
       background: #eab308;
       color: #111827;
+    }
+    .mode-switch button.active.apply-jobs {
+      background: #2563eb;
+      color: #fff;
+    }
+    .apply-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .apply-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .apply-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .apply-pill {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .apply-pill.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .quick-copy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 10px 12px;
+      border-radius: 10px;
+      align-items: center;
+    }
+    .quick-copy-bar span.lbl {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e40af;
+      margin-right: 4px;
+    }
+    .quick-copy-btn {
+      border: 1px solid #93c5fd;
+      background: #fff;
+      color: #1d4ed8;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-copy-btn:hover { background: #dbeafe; }
+    .job-item-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .job-item-card.status-applied { border-left: 4px solid #16a34a; background: #f0fdf4; }
+    .job-item-card.status-blocked { border-left: 4px solid #f59e0b; background: #fffbeb; }
+    .job-item-card.status-skipped { border-left: 4px solid #9ca3af; opacity: 0.78; }
+    .job-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .job-item-title { font-size: 15px; font-weight: 700; color: #111827; }
+    .job-item-sub { font-size: 12.5px; color: #4b5563; margin-top: 2px; }
+    .job-status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .job-status-badge.applied { background: #dcfce7; color: #166534; }
+    .job-status-badge.blocked { background: #fef3c7; color: #92400e; }
+    .job-status-badge.skipped { background: #f3f4f6; color: #6b7280; }
+    .job-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn-open-link {
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-open-link:hover { background: #1d4ed8; }
+    .btn-mark-applied {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-mark-applied:hover { background: #15803d; }
+    .btn-toggle-pending {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-toggle-pending:hover { background: #bbf7d0; }
+    .btn-mark-skip {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .job-notes-input {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-family: inherit;
     }
     .resume-box {
       display: none;
@@ -94,7 +258,7 @@
       body { height: 100vh; overflow: hidden; }
       .layout { grid-template-columns: 30fr 70fr; height: 100vh; min-height: 0; align-items: stretch; }
       .sidebar { min-height: 0; overflow-y: auto; padding-right: 2px; }
-      .main-pane { height: 100%; min-height: 0; overflow: hidden; }
+      .main-pane { height: 100%; min-height: 0; overflow-y: auto; }
       .compose-window { height: 100%; min-height: 0; }
     }
 
@@ -486,6 +650,7 @@
         <div class="mode-switch" role="tablist" aria-label="Outreach Mode">
           <button type="button" id="modeClientsBtn" class="active clients">Clients</button>
           <button type="button" id="modeJobsBtn" class="jobs">Jobs</button>
+          <button type="button" id="modeApplyJobsBtn" class="apply-jobs">Apply Jobs</button>
         </div>
 
         <div class="resume-box" id="resumeBox">
@@ -569,6 +734,21 @@
         <input id="cfgDryRun" type="checkbox" />
         <span>Dry-Run Mode (test without sending real emails)</span>
       </label>
+      <label class="row-check">
+        <input id="cfgPlainTextOnly" type="checkbox" />
+        <span>Plain-Text Only (no HTML wrapper; better Primary inbox placement)</span>
+      </label>
+      <div style="display:flex;gap:8px;">
+        <label style="flex:1;">Min Delay (sec)
+          <input id="cfgMinDelay" type="number" min="0" placeholder="45" />
+        </label>
+        <label style="flex:1;">Max Delay (sec)
+          <input id="cfgMaxDelay" type="number" min="0" placeholder="90" />
+        </label>
+        <label style="flex:1;">Daily Cap (0 = off)
+          <input id="cfgDailyCap" type="number" min="0" placeholder="30" />
+        </label>
+      </div>
       <label class="row-check">
         <input id="cfgHideNoEmail" type="checkbox" />
         <span>Hide entries without Email</span>
@@ -661,7 +841,9 @@
         pill.textContent = 'LIVE SMTP';
         pill.className = 'pill live';
       }
-      if (activeOutreachMode === 'jobs') {
+      if (activeOutreachMode === 'apply-jobs') {
+        document.getElementById('folderText').textContent = configState.appliedJobsDir || '';
+      } else if (activeOutreachMode === 'jobs') {
         document.getElementById('folderText').textContent = configState.jobsDir || '';
       } else {
         document.getElementById('folderText').textContent = configState.clientDataDir || '';
@@ -682,16 +864,29 @@
       } catch {}
     }
 
+    let applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
+    let applyJobsFilter = 'actionable';
+
     async function setOutreachMode(mode) {
-      activeOutreachMode = mode === 'jobs' ? 'jobs' : 'clients';
+      activeOutreachMode = mode === 'jobs' ? 'jobs' : (mode === 'apply-jobs' ? 'apply-jobs' : 'clients');
       document.body.classList.toggle('jobs-mode', activeOutreachMode === 'jobs');
+      document.body.classList.toggle('apply-jobs-mode', activeOutreachMode === 'apply-jobs');
       document.getElementById('modeClientsBtn').classList.toggle('active', activeOutreachMode === 'clients');
       document.getElementById('modeJobsBtn').classList.toggle('active', activeOutreachMode === 'jobs');
-      document.getElementById('brandTitle').textContent = activeOutreachMode === 'jobs' ? 'Outreach Mailer · JOBS' : 'Outreach Mailer · CLIENTS';
+      document.getElementById('modeApplyJobsBtn').classList.toggle('active', activeOutreachMode === 'apply-jobs');
+      document.getElementById('brandTitle').textContent =
+        activeOutreachMode === 'apply-jobs'
+          ? 'Apply Jobs · TRACKER'
+          : (activeOutreachMode === 'jobs' ? 'Outreach Mailer · JOBS' : 'Outreach Mailer · CLIENTS');
       document.getElementById('resumeBox').classList.toggle('show', activeOutreachMode === 'jobs');
-      document.getElementById('folderText').textContent = activeOutreachMode === 'jobs'
-        ? (configState.jobsDir || '')
-        : (configState.clientDataDir || '');
+      const isEmailMode = activeOutreachMode !== 'apply-jobs';
+      document.getElementById('viewFilter').closest('.field-group').style.display = isEmailMode ? '' : 'none';
+      document.getElementById('verifyAllBtn').style.display = isEmailMode ? '' : 'none';
+      document.getElementById('autoSendAllBtn').style.display = isEmailMode ? '' : 'none';
+      document.getElementById('folderText').textContent =
+        activeOutreachMode === 'apply-jobs'
+          ? (configState.appliedJobsDir || '')
+          : (activeOutreachMode === 'jobs' ? (configState.jobsDir || '') : (configState.clientDataDir || ''));
       if (activeOutreachMode === 'jobs') {
         await loadResumeInfo();
       }
@@ -727,11 +922,164 @@
     }
 
     async function loadProspects(filePath) {
-      if (!filePath) return;
+      if (!filePath) {
+        if (activeOutreachMode === 'apply-jobs') {
+          applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
+          renderApplyJobsView();
+        }
+        return;
+      }
+      if (activeOutreachMode === 'apply-jobs') {
+        const res = await fetch(`/api/apply-jobs?file=${encodeURIComponent(filePath)}`);
+        applyJobsData = await res.json();
+        renderApplyJobsView();
+        return;
+      }
       const res = await fetch(`/api/prospects?file=${encodeURIComponent(filePath)}&mode=${encodeURIComponent(activeOutreachMode)}`);
       const data = await res.json();
       allProspects = data.prospects || [];
       rebuildQueue();
+    }
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function updateApplyJobStatus(index, jobUrl, status, notes) {
+      const res = await fetch('/api/apply-jobs/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          file: applyJobsData.file,
+          index,
+          jobUrl,
+          status,
+          notes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(`Error: ${data.error}`, 3500);
+      showToast(`Marked as ${status}`);
+      await loadProspects(applyJobsData.file);
+    }
+
+    function renderApplyJobsView() {
+      const jobs = applyJobsData.jobs || [];
+      const appliedCount = jobs.filter((j) => j.Status.toLowerCase() === 'applied').length;
+      const pendingCount = jobs.filter((j) => {
+        const s = j.Status.toLowerCase();
+        return s !== 'applied' && s !== 'skipped';
+      }).length;
+      const skippedCount = jobs.filter((j) => j.Status.toLowerCase() === 'skipped').length;
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat-box"><div class="stat-num">${jobs.length}</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-box"><div class="stat-num">${pendingCount}</div><div class="stat-lbl">Pending</div></div>
+        <div class="stat-box"><div class="stat-num">${appliedCount}</div><div class="stat-lbl">Applied</div></div>
+        <div class="stat-box"><div class="stat-num">${skippedCount}</div><div class="stat-lbl">Skipped</div></div>
+      `;
+
+      const filtered = jobs.filter((j) => {
+        const st = j.Status.toLowerCase();
+        if (applyJobsFilter === 'actionable') return st !== 'applied' && st !== 'skipped';
+        if (applyJobsFilter === 'applied') return st === 'applied';
+        if (applyJobsFilter === 'skipped') return st === 'skipped';
+        return true;
+      });
+
+      const sideEl = document.getElementById('prospectSidebar');
+      sideEl.innerHTML = `<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;">Jobs in CSV (${filtered.length})</div>` +
+        (filtered.length
+          ? filtered.map((j) => `<div style="padding:7px 8px;border-bottom:1px solid #f3f4f6;font-size:12px;">
+              <div style="font-weight:600;color:#111827;">${escHtml(j.Company)}</div>
+              <div style="color:#6b7280;font-size:11.5px;">${escHtml(j.Role)} · ${escHtml(j.Status)}</div>
+            </div>`).join('')
+          : '<div style="font-size:12px;color:#6b7280;">No jobs match this filter.</div>');
+
+      const c = applyJobsData.candidate || {};
+      const stage = document.getElementById('composeStage');
+      stage.innerHTML = `
+        <div class="apply-card">
+          <div class="apply-toolbar">
+            <div>
+              <h2 style="margin:0;font-size:18px;color:#111827;">Manual Apply Tracker</h2>
+              <div style="font-size:12.5px;color:#6b7280;">Open each Apply Link manually in your browser, submit, and toggle <b>Applied</b> to save to CSV &amp; <code>applied_jobs.csv</code>.</div>
+            </div>
+            <div class="apply-pills">
+              <button type="button" class="apply-pill ${applyJobsFilter === 'actionable' ? 'active' : ''}" data-af="actionable">Pending (${pendingCount})</button>
+              <button type="button" class="apply-pill ${applyJobsFilter === 'applied' ? 'active' : ''}" data-af="applied">Applied (${appliedCount})</button>
+              <button type="button" class="apply-pill ${applyJobsFilter === 'skipped' ? 'active' : ''}" data-af="skipped">Skipped (${skippedCount})</button>
+              <button type="button" class="apply-pill ${applyJobsFilter === 'all' ? 'active' : ''}" data-af="all">All (${jobs.length})</button>
+            </div>
+          </div>
+
+          <div class="quick-copy-bar">
+            <span class="lbl">Quick Copy:</span>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.name)}" data-label="Name">Name</button>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.email)}" data-label="Email">Email</button>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.phone)}" data-label="Phone">Phone</button>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.linkedin)}" data-label="LinkedIn">LinkedIn</button>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.github)}" data-label="GitHub">GitHub</button>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.website)}" data-label="Portfolio">Portfolio</button>
+            <button type="button" class="quick-copy-btn" data-copy="${escHtml(c.resumePath)}" data-label="Resume Path">Resume Path</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${filtered.length ? filtered.map((j) => {
+              const stLow = j.Status.toLowerCase();
+              const cardCls = stLow === 'applied' ? 'status-applied' : (stLow === 'skipped' ? 'status-skipped' : 'status-blocked');
+              const badgeCls = stLow === 'applied' ? 'applied' : (stLow === 'skipped' ? 'skipped' : 'blocked');
+              const applyUrl = j.Apply_Link || j.Job_URL || '';
+              const metaParts = [
+                j.Location || 'Remote',
+                j.Work_Mode || '',
+                (j.Salary && j.Salary !== 'Not listed') ? j.Salary : '',
+                j.Platform || 'ATS',
+                j.Fit_Score ? `Fit: ${j.Fit_Score}` : '',
+                j.Date || '',
+              ].filter(Boolean);
+              return `
+                <div class="job-item-card ${cardCls}" data-idx="${j.index}">
+                  <div class="job-item-head">
+                    <div>
+                      <div class="job-item-title">${escHtml(j.Company)} — ${escHtml(j.Role)}</div>
+                      <div class="job-item-sub">${escHtml(metaParts.join(' · '))}</div>
+                      ${j.Match_Notes ? `<div style="font-size:12px;color:#4b5563;margin-top:4px;">${escHtml(j.Match_Notes)}</div>` : ''}
+                    </div>
+                    <span class="job-status-badge ${badgeCls}">${escHtml(j.Status)}</span>
+                  </div>
+                  <input type="text" class="job-notes-input" id="notes_${j.index}" value="${escHtml(j.Notes)}" placeholder="Add notes (e.g. submitted, salary asked, etc.)..." />
+                  <div class="job-item-actions">
+                    <a class="btn-open-link" href="${escHtml(applyUrl)}" target="_blank" rel="noopener noreferrer">Open Apply Link ↗</a>
+                    ${stLow !== 'applied'
+                      ? `<button type="button" class="btn-mark-applied" data-act="Applied" data-idx="${j.index}" data-url="${escHtml(applyUrl)}">✓ Mark Applied</button>`
+                      : `<button type="button" class="btn-toggle-pending" data-act="Pending" data-idx="${j.index}" data-url="${escHtml(applyUrl)}">✓ Applied (Toggle Pending)</button>`}
+                    ${stLow !== 'skipped' ? `<button type="button" class="btn-mark-skip" data-act="Skipped" data-idx="${j.index}" data-url="${escHtml(applyUrl)}">Skip</button>` : ''}
+                    ${stLow === 'skipped' ? `<button type="button" class="btn-mark-skip" data-act="Pending" data-idx="${j.index}" data-url="${escHtml(applyUrl)}">Reset Pending</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('') : '<div style="padding:24px;text-align:center;color:#6b7280;">No jobs in this filter.</div>'}
+          </div>
+        </div>
+      `;
+
+      stage.querySelectorAll('[data-af]').forEach((btn) => {
+        btn.onclick = () => {
+          applyJobsFilter = btn.dataset.af;
+          renderApplyJobsView();
+        };
+      });
+      stage.querySelectorAll('.quick-copy-btn').forEach((btn) => {
+        btn.onclick = () => copyText(btn.dataset.copy, btn.dataset.label);
+      });
+      stage.querySelectorAll('[data-act]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.idx);
+          const notesEl = document.getElementById(`notes_${idx}`);
+          updateApplyJobStatus(idx, btn.dataset.url, btn.dataset.act, notesEl ? notesEl.value : '');
+        };
+      });
     }
 
     function parseEmailList(str) {
@@ -1205,6 +1553,7 @@
 
     document.getElementById('modeClientsBtn').onclick = () => setOutreachMode('clients');
     document.getElementById('modeJobsBtn').onclick = () => setOutreachMode('jobs');
+    document.getElementById('modeApplyJobsBtn').onclick = () => setOutreachMode('apply-jobs');
     document.getElementById('attachResumeChk').onchange = (e) => {
       attachResumeAll = e.target.checked;
       renderAttachments();
@@ -1260,6 +1609,10 @@
         passEl.placeholder = 'xxxx xxxx xxxx xxxx';
       }
       document.getElementById('cfgDryRun').checked = Boolean(configState.dryRun);
+      document.getElementById('cfgPlainTextOnly').checked = configState.plainTextOnly !== false;
+      document.getElementById('cfgMinDelay').value = configState.minDelaySec ?? 45;
+      document.getElementById('cfgMaxDelay').value = configState.maxDelaySec ?? 90;
+      document.getElementById('cfgDailyCap').value = configState.dailyCap ?? 30;
       document.getElementById('cfgHideNoEmail').checked = Boolean(configState.hideNoEmail);
       document.getElementById('cfgHideNoPhone').checked = Boolean(configState.hideNoPhone);
       document.getElementById('cfgHideInvalidEmail').checked = Boolean(configState.hideInvalidEmail);
@@ -1274,6 +1627,9 @@
       localStorage.setItem('outreach_hideNoEmail', hideNoEmail ? '1' : '0');
       localStorage.setItem('outreach_hideNoPhone', hideNoPhone ? '1' : '0');
       localStorage.setItem('outreach_hideInvalidEmail', hideInvalidEmail ? '1' : '0');
+      const minDelaySec = Math.max(0, Number(document.getElementById('cfgMinDelay').value) || 0);
+      const maxDelaySec = Math.max(minDelaySec, Number(document.getElementById('cfgMaxDelay').value) || 0);
+      const dailyCap = Math.max(0, Number(document.getElementById('cfgDailyCap').value) || 0);
       await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1283,6 +1639,10 @@
           smtpUser: document.getElementById('cfgUser').value.trim(),
           smtpPass,
           dryRun: document.getElementById('cfgDryRun').checked,
+          plainTextOnly: document.getElementById('cfgPlainTextOnly').checked,
+          minDelaySec,
+          maxDelaySec,
+          dailyCap,
           hideNoEmail,
           hideNoPhone,
           hideInvalidEmail,
@@ -1383,13 +1743,36 @@
       autoSendModal.classList.remove('open');
     };
 
-    document.getElementById('autoSendAllBtn').onclick = () => {
+    document.getElementById('autoSendAllBtn').onclick = async () => {
       if (!allProspects.length) return showToast('No CSV loaded.');
+      await loadConfig();
       const { ready, skippedNoEmail, skippedBySettings, alreadyDone } = getAutoSendTargets();
       if (!ready.length) {
         return showToast(`Nothing to send (${skippedNoEmail.length} without email, ${alreadyDone.length} already handled).`, 3500);
       }
-      autoSendQueue = ready;
+      const dailyCap = Number(configState.dailyCap) || 0;
+      const sentToday = Number(configState.sentToday) || 0;
+      const isLive = !configState.dryRun;
+      let cappedQueue = ready;
+      let capNote = '';
+      if (isLive && dailyCap > 0) {
+        const remaining = Math.max(0, dailyCap - sentToday);
+        if (remaining === 0) {
+          return showToast(`Daily cap reached (${sentToday}/${dailyCap} live emails sent today).`, 4500);
+        }
+        if (ready.length > remaining) {
+          cappedQueue = ready.slice(0, remaining);
+          capNote = `<br><b>Daily cap:</b> ${sentToday}/${dailyCap} sent today (capping batch to ${remaining})`;
+        } else {
+          capNote = `<br><b>Daily cap:</b> ${sentToday}/${dailyCap} sent today`;
+        }
+      }
+      const minD = Number(configState.minDelaySec) || 0;
+      const maxD = Math.max(minD, Number(configState.maxDelaySec) || 0);
+      const delayNote = (isLive && maxD > 0) ? `<br><b>Send pacing:</b> ${minD}–${maxD}s random delay between emails` : '';
+      const formatNote = configState.plainTextOnly !== false ? 'Plain-Text Only' : 'HTML + Plain-Text';
+
+      autoSendQueue = cappedQueue;
       autoSendRunning = false;
       autoSendAbort = false;
       autoSendReadChk.checked = false;
@@ -1399,11 +1782,11 @@
       autoSendProgressEl.textContent = '';
       startAutoSendBtn.disabled = true;
       startAutoSendBtn.style.display = 'inline-block';
-      startAutoSendBtn.textContent = `Send All (${ready.length})`;
+      startAutoSendBtn.textContent = `Send All (${cappedQueue.length})`;
       closeAutoSendBtn.textContent = 'Cancel';
       closeAutoSendBtn.disabled = false;
 
-      const modeLabel = configState.dryRun ? 'DRY RUN (no real emails)' : 'LIVE SMTP (real emails will be sent)';
+      const modeLabel = configState.dryRun ? 'DRY RUN (no real emails)' : `LIVE SMTP (${formatNote})`;
       const resumeNote = (activeOutreachMode === 'jobs' && attachResumeAll && resumeInfo.exists)
         ? `<br><b>Resume attached:</b> ${escapeHtml(resumeInfo.filename)}`
         : '';
@@ -1414,9 +1797,9 @@
 
       document.getElementById('autoSendSummary').innerHTML = `
         <b>Mode:</b> ${modeLabel}<br>
-        <b>Ready to send:</b> ${ready.length} unsent email(s)${resumeNote}<br>
+        <b>Ready to send:</b> ${cappedQueue.length} unsent email(s)${capNote}${delayNote}${resumeNote}<br>
         <b>Skipped:</b> ${hideNotes.join(' · ') || '0'}
-        <div style="margin-top:8px;color:#b45309;font-weight:600;">Are you sure you want to send all ${ready.length} emails, and have you read them?</div>
+        <div style="margin-top:8px;color:#b45309;font-weight:600;">Are you sure you want to send ${cappedQueue.length} email(s), and have you read them?</div>
       `;
       autoSendModal.classList.add('open');
     };
@@ -1465,6 +1848,17 @@
           }
         } catch (err) {
           failCount++;
+        }
+        if (!autoSendAbort && !configState.dryRun && i < autoSendQueue.length - 1) {
+          const minD = Number(configState.minDelaySec) || 0;
+          const maxD = Math.max(minD, Number(configState.maxDelaySec) || 0);
+          if (maxD > 0) {
+            const waitSec = Math.floor(minD + Math.random() * (maxD - minD + 1));
+            for (let s = waitSec; s > 0 && !autoSendAbort; s--) {
+              autoSendProgressEl.textContent = `Sent ${i + 1} / ${autoSendQueue.length}. Waiting ${s}s before next send (deliverability pacing)...`;
+              await new Promise((r) => setTimeout(r, 1000));
+            }
+          }
         }
       }
 

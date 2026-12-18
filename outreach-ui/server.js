@@ -75,6 +75,14 @@ function findDefaultJobsDir() {
   return findDefaultDataDir('Jobs');
 }
 
+function findDefaultAppliedJobsDir() {
+  return findDefaultDataDir('JobLinks');
+}
+
+function findDefaultJobLinksDir() {
+  return findDefaultDataDir('JobLinks');
+}
+
 function getWorkspaceRoot() {
   const candidates = [
     path.resolve(__dirname, '..'),
@@ -88,6 +96,7 @@ function getWorkspaceRoot() {
 }
 
 function getModeDir(cfg, mode) {
+  if (mode === 'apply-jobs') return cfg.appliedJobsDir || findDefaultAppliedJobsDir();
   if (mode === 'jobs') return cfg.jobsDir || findDefaultJobsDir();
   return cfg.clientDataDir;
 }
@@ -168,6 +177,10 @@ function loadConfig() {
     smtpPass: '',
     senderName: '',
     dryRun: true,
+    plainTextOnly: true,
+    minDelaySec: 45,
+    maxDelaySec: 90,
+    dailyCap: 30,
     hideNoEmail: false,
     hideNoPhone: false,
     hideInvalidEmail: false,
@@ -184,6 +197,9 @@ function loadConfig() {
     try {
       const raw = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
       cfg = { ...cfg, ...raw };
+      if (cfg.appliedJobsDir && path.basename(path.resolve(cfg.appliedJobsDir)).toLowerCase() === 'appliedjobs') {
+        delete cfg.appliedJobsDir;
+      }
       if (cfg.smtpPass) {
         cfg.smtpPass = dpapiDecrypt(cfg.smtpPass);
       }
@@ -325,49 +341,63 @@ function makeProspectKey(row) {
   return `${(row.Name || '').toLowerCase().trim()}|${(row.City || '').toLowerCase().trim()}`;
 }
 
-// Auto-discover CSV files under ClientData or Jobs
+// Auto-discover CSV files under ClientData, Jobs, or JobLinks
 app.get('/api/files', (req, res) => {
   const cfg = loadConfig();
-  const mode = req.query.mode === 'jobs' ? 'jobs' : 'clients';
+  const mode = req.query.mode === 'jobs' ? 'jobs' : (req.query.mode === 'apply-jobs' ? 'apply-jobs' : 'clients');
   const defaultDir = getModeDir(cfg, mode);
-  const baseDir = req.query.dir ? path.resolve(req.query.dir) : defaultDir;
-  if (!fs.existsSync(baseDir)) {
-    return res.json({ dir: baseDir, mode, files: [], exists: false });
-  }
+  const dirsToScan = req.query.dir
+    ? [{ dir: path.resolve(req.query.dir), label: '' }]
+    : (mode === 'apply-jobs'
+      ? (() => {
+          const jl = path.resolve(cfg.jobLinksDir || findDefaultJobLinksDir());
+          const aj = path.resolve(defaultDir);
+          return jl === aj
+            ? [{ dir: jl, label: 'JobLinks' }]
+            : [{ dir: jl, label: 'JobLinks' }, { dir: aj, label: path.basename(aj) }];
+        })()
+      : [{ dir: defaultDir, label: '' }]);
+
+  const skipNames = new Set(['seen_businesses.csv', 'seen_jobs.csv', 'seen_job_links.csv']);
   const files = [];
-  const skipNames = new Set(['seen_businesses.csv', 'seen_jobs.csv']);
-  const entries = fs.readdirSync(baseDir, { withFileTypes: true });
-  for (const ent of entries) {
-    if (ent.isDirectory()) {
-      if (ent.name.toLowerCase() === 'history') continue;
-      const sub = path.join(baseDir, ent.name);
-      const subFiles = fs.readdirSync(sub, { withFileTypes: true });
-      for (const sf of subFiles) {
-        if (sf.isFile() && sf.name.toLowerCase().endsWith('.csv') && !skipNames.has(sf.name.toLowerCase())) {
-          const full = path.join(sub, sf.name);
-          const stat = fs.statSync(full);
-          files.push({
-            folder: ent.name,
-            name: sf.name,
-            path: full,
-            mtimeMs: stat.mtimeMs,
-          });
+  let anyExists = false;
+
+  for (const { dir: baseDir, label } of dirsToScan) {
+    if (!fs.existsSync(baseDir)) continue;
+    anyExists = true;
+    const entries = fs.readdirSync(baseDir, { withFileTypes: true });
+    for (const ent of entries) {
+      if (ent.isDirectory()) {
+        if (ent.name.toLowerCase() === 'history') continue;
+        const sub = path.join(baseDir, ent.name);
+        const subFiles = fs.readdirSync(sub, { withFileTypes: true });
+        for (const sf of subFiles) {
+          if (sf.isFile() && sf.name.toLowerCase().endsWith('.csv') && !skipNames.has(sf.name.toLowerCase())) {
+            const full = path.join(sub, sf.name);
+            const stat = fs.statSync(full);
+            files.push({
+              folder: label ? `${label}/${ent.name}` : ent.name,
+              name: sf.name,
+              path: full,
+              mtimeMs: stat.mtimeMs,
+            });
+          }
         }
+      } else if (ent.isFile() && ent.name.toLowerCase().endsWith('.csv') && !skipNames.has(ent.name.toLowerCase())) {
+        const full = path.join(baseDir, ent.name);
+        const stat = fs.statSync(full);
+        files.push({
+          folder: label ? `${label}/(root)` : '(root)',
+          name: ent.name,
+          path: full,
+          mtimeMs: stat.mtimeMs,
+        });
       }
-    } else if (ent.isFile() && ent.name.toLowerCase().endsWith('.csv') && !skipNames.has(ent.name.toLowerCase())) {
-      const full = path.join(baseDir, ent.name);
-      const stat = fs.statSync(full);
-      files.push({
-        folder: '(root)',
-        name: ent.name,
-        path: full,
-        mtimeMs: stat.mtimeMs,
-      });
     }
   }
   files.sort((a, b) => b.mtimeMs - a.mtimeMs);
-  addLog('info', `Scanned ${mode} folder: found ${files.length} CSV file(s) in ${baseDir}`);
-  res.json({ dir: baseDir, mode, exists: true, files });
+  addLog('info', `Scanned ${mode} folder(s): found ${files.length} CSV file(s)`);
+  res.json({ dir: defaultDir, mode, exists: anyExists, files });
 });
 
 app.get('/api/resume', (req, res) => {
@@ -454,19 +484,20 @@ app.get('/api/prospects', (req, res) => {
 });
 
 function buildMailOptions({ cfg, toStr, ccStr, bccStr, subject, body, rawHtml, attachments }) {
-  const escHtml = (s) => (s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fallbackHtml = escHtml(body)
-    .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank">$1</a>')
-    .replace(/\r?\n/g, '<br>');
-  const finalHtml = rawHtml ? rawHtml.replace(/\r?\n/g, '<br>') : fallbackHtml;
-
   const mailOpts = {
     from: cfg.senderName ? `"${cfg.senderName}" <${cfg.smtpUser}>` : cfg.smtpUser,
     to: toStr,
     subject,
     text: body,
-    html: `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#1f2937;">${finalHtml}</div>`,
   };
+  if (!cfg.plainTextOnly) {
+    const escHtml = (s) => (s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fallbackHtml = escHtml(body)
+      .replace(/(https?:\/\/[^\s<)]+)/g, '<a href="$1" target="_blank">$1</a>')
+      .replace(/\r?\n/g, '<br>');
+    const finalHtml = rawHtml ? rawHtml.replace(/\r?\n/g, '<br>') : fallbackHtml;
+    mailOpts.html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.6;color:#1f2937;">${finalHtml}</div>`;
+  }
   if (ccStr) mailOpts.cc = ccStr;
   if (bccStr) mailOpts.bcc = bccStr;
   if (Array.isArray(attachments) && attachments.length) {
@@ -775,17 +806,33 @@ app.post('/api/reset-history', (req, res) => {
   res.json({ ok: true });
 });
 
+function countSentToday(dirPath) {
+  if (!dirPath) return 0;
+  const today = new Date().toISOString().slice(0, 10);
+  const history = loadHistory(dirPath);
+  return Object.values(history).filter(
+    (entry) => entry && entry.status === 'sent' && typeof entry.at === 'string' && entry.at.slice(0, 10) === today
+  ).length;
+}
+
 app.get('/api/config', (req, res) => {
   const cfg = loadConfig();
+  const sentToday = countSentToday(cfg.clientDataDir) + countSentToday(cfg.jobsDir || findDefaultJobsDir());
   res.json({
     clientDataDir: cfg.clientDataDir,
     jobsDir: cfg.jobsDir || findDefaultJobsDir(),
+    appliedJobsDir: cfg.appliedJobsDir || findDefaultAppliedJobsDir(),
     smtpHost: cfg.smtpHost,
     smtpPort: cfg.smtpPort,
     smtpUser: cfg.smtpUser,
     hasPass: Boolean(cfg.smtpPass),
     senderName: cfg.senderName,
     dryRun: cfg.dryRun,
+    plainTextOnly: Boolean(cfg.plainTextOnly),
+    minDelaySec: Number(cfg.minDelaySec) >= 0 ? Number(cfg.minDelaySec) : 45,
+    maxDelaySec: Number(cfg.maxDelaySec) >= 0 ? Number(cfg.maxDelaySec) : 90,
+    dailyCap: Number(cfg.dailyCap) >= 0 ? Number(cfg.dailyCap) : 30,
+    sentToday,
     hideNoEmail: Boolean(cfg.hideNoEmail),
     hideNoPhone: Boolean(cfg.hideNoPhone),
     hideInvalidEmail: Boolean(cfg.hideInvalidEmail),
@@ -797,6 +844,7 @@ app.post('/api/config', (req, res) => {
   const update = {};
   if (body.clientDataDir !== undefined) update.clientDataDir = body.clientDataDir;
   if (body.jobsDir !== undefined) update.jobsDir = body.jobsDir;
+  if (body.appliedJobsDir !== undefined) update.appliedJobsDir = body.appliedJobsDir;
   if (body.smtpHost !== undefined) update.smtpHost = body.smtpHost;
   if (body.smtpPort !== undefined) update.smtpPort = Number(body.smtpPort) || 465;
   if (body.smtpUser !== undefined) update.smtpUser = body.smtpUser;
@@ -806,20 +854,257 @@ app.post('/api/config', (req, res) => {
   }
   if (body.senderName !== undefined) update.senderName = body.senderName;
   if (body.dryRun !== undefined) update.dryRun = Boolean(body.dryRun);
+  if (body.plainTextOnly !== undefined) update.plainTextOnly = Boolean(body.plainTextOnly);
+  if (body.minDelaySec !== undefined) update.minDelaySec = Math.max(0, Number(body.minDelaySec) || 0);
+  if (body.maxDelaySec !== undefined) update.maxDelaySec = Math.max(update.minDelaySec ?? 0, Number(body.maxDelaySec) || 0);
+  if (body.dailyCap !== undefined) update.dailyCap = Math.max(0, Number(body.dailyCap) || 0);
   if (body.hideNoEmail !== undefined) update.hideNoEmail = Boolean(body.hideNoEmail);
   if (body.hideNoPhone !== undefined) update.hideNoPhone = Boolean(body.hideNoPhone);
   if (body.hideInvalidEmail !== undefined) update.hideInvalidEmail = Boolean(body.hideInvalidEmail);
   const saved = saveConfig(update);
-  addLog('info', `Settings updated (dryRun=${saved.dryRun}, smtpUser=${saved.smtpUser || 'unset'})`);
+  addLog('info', `Settings updated (dryRun=${saved.dryRun}, plainTextOnly=${Boolean(saved.plainTextOnly)}, dailyCap=${saved.dailyCap}, smtpUser=${saved.smtpUser || 'unset'})`);
   res.json({
     ok: true,
     dryRun: saved.dryRun,
+    plainTextOnly: Boolean(saved.plainTextOnly),
+    minDelaySec: saved.minDelaySec,
+    maxDelaySec: saved.maxDelaySec,
+    dailyCap: saved.dailyCap,
     hideNoEmail: Boolean(saved.hideNoEmail),
     hideNoPhone: Boolean(saved.hideNoPhone),
     hideInvalidEmail: Boolean(saved.hideInvalidEmail),
     clientDataDir: saved.clientDataDir,
     hasPass: Boolean(saved.smtpPass),
   });
+});
+
+const APPLY_JOBS_HEADERS = ['Date', 'Company', 'Role', 'Location', 'Platform', 'Job_URL', 'Status', 'Notes'];
+
+function csvEscape(val) {
+  const s = String(val ?? '');
+  if (/[",\r\n]/.test(s)) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+
+function serializeCSV(headers, rows) {
+  const lines = [headers.map(csvEscape).join(',')];
+  for (const r of rows) {
+    lines.push(headers.map((h) => csvEscape(r[h] ?? '')).join(','));
+  }
+  return lines.join('\n') + '\n';
+}
+
+function normalizeJobUrl(u) {
+  return String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+}
+
+function getJobUrlFromRow(r) {
+  return r.Apply_Link || r['Apply Link'] || r.Job_URL || '';
+}
+
+function getCsvHeadersForRows(rows, fallbackHeaders) {
+  const seen = new Set();
+  const headers = [];
+  for (const r of rows) {
+    for (const k of Object.keys(r || {})) {
+      if (k && !seen.has(k)) {
+        seen.add(k);
+        headers.push(k);
+      }
+    }
+  }
+  if (!headers.length) return [...fallbackHeaders];
+  for (const reqCol of ['Status', 'Notes']) {
+    if (!seen.has(reqCol)) {
+      seen.add(reqCol);
+      headers.push(reqCol);
+    }
+  }
+  return headers;
+}
+
+function loadCandidateQuickInfo() {
+  const root = getWorkspaceRoot();
+  const dataJsonPath = path.join(root, 'Data.json');
+  const resumeInfo = loadResumeInfo();
+  const info = {
+    name: '',
+    email: '',
+    phone: '',
+    website: '',
+    linkedin: '',
+    github: '',
+    noticePeriod: '',
+    resumePath: resumeInfo.path || '',
+  };
+  if (fs.existsSync(dataJsonPath)) {
+    try {
+      const d = JSON.parse(fs.readFileSync(dataJsonPath, 'utf8'));
+      info.name = d.owner?.name || '';
+      info.email = d.owner?.email || '';
+      info.phone = d.owner?.phone || '';
+      info.website = d.portfolio?.website || '';
+      info.linkedin = d.jobSearch?.links?.linkedin || d.jobSearch?.resumeData?.links?.linkedin || '';
+      info.github = d.jobSearch?.links?.github || d.jobSearch?.resumeData?.links?.github || '';
+      info.noticePeriod = d.jobSearch?.noticePeriod || '';
+    } catch {}
+  }
+  return info;
+}
+
+function ensureMasterAppliedCsv(appliedJobsDir) {
+  const masterPath = path.join(appliedJobsDir, 'applied_jobs.csv');
+  if (!fs.existsSync(masterPath)) {
+    fs.mkdirSync(appliedJobsDir, { recursive: true });
+    fs.writeFileSync(masterPath, APPLY_JOBS_HEADERS.join(',') + '\n', 'utf8');
+  }
+  return masterPath;
+}
+
+app.get('/api/apply-jobs', (req, res) => {
+  const cfg = loadConfig();
+  const appliedDir = getModeDir(cfg, 'apply-jobs');
+  const masterPath = ensureMasterAppliedCsv(appliedDir);
+  const filePath = req.query.file ? path.resolve(req.query.file) : masterPath;
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'ApplyJobs CSV file not found' });
+  }
+  const rows = parseCSV(fs.readFileSync(filePath, 'utf8'));
+  const masterRows = parseCSV(fs.readFileSync(masterPath, 'utf8'));
+  const appliedUrls = new Set(
+    masterRows
+      .filter((r) => (r.Status || '').toLowerCase() === 'applied')
+      .map((r) => normalizeJobUrl(getJobUrlFromRow(r)))
+      .filter(Boolean)
+  );
+  const jobs = rows.map((r, index) => {
+    const applyLink = getJobUrlFromRow(r);
+    return {
+      index,
+      Date: r.Date || '',
+      Company: r.Company || '',
+      Role: r.Role || '',
+      Location: r.Location || '',
+      Work_Mode: r.Work_Mode || '',
+      Salary: r.Salary || '',
+      Platform: r.Platform || '',
+      Fit_Score: r.Fit_Score || '',
+      Match_Notes: r.Match_Notes || '',
+      Apply_Link: applyLink,
+      Job_URL: applyLink,
+      Status: r.Status || 'Pending',
+      Notes: r.Notes || '',
+      inMasterApplied: appliedUrls.has(normalizeJobUrl(applyLink)),
+    };
+  });
+  res.json({
+    file: filePath,
+    masterPath,
+    isMaster: path.resolve(filePath) === path.resolve(masterPath),
+    jobs,
+    candidate: loadCandidateQuickInfo(),
+  });
+});
+
+app.post('/api/apply-jobs/status', (req, res) => {
+  const cfg = loadConfig();
+  const appliedDir = getModeDir(cfg, 'apply-jobs');
+  const masterPath = ensureMasterAppliedCsv(appliedDir);
+  const { file, index, jobUrl, status, notes } = req.body || {};
+  const targetFile = file ? path.resolve(file) : masterPath;
+  if (!fs.existsSync(targetFile)) {
+    return res.status(404).json({ error: 'CSV file not found' });
+  }
+  const rows = parseCSV(fs.readFileSync(targetFile, 'utf8'));
+  let rowIdx = -1;
+  if (typeof index === 'number' && rows[index]) {
+    if (!jobUrl || normalizeJobUrl(getJobUrlFromRow(rows[index])) === normalizeJobUrl(jobUrl)) {
+      rowIdx = index;
+    }
+  }
+  if (rowIdx === -1 && jobUrl) {
+    rowIdx = rows.findIndex((r) => normalizeJobUrl(getJobUrlFromRow(r)) === normalizeJobUrl(jobUrl));
+  }
+  if (rowIdx === -1) {
+    return res.status(404).json({ error: 'Job row not found in CSV' });
+  }
+
+  const nextStatus = String(status || rows[rowIdx].Status || 'Pending').trim();
+  const nextNotes = notes !== undefined ? String(notes) : (rows[rowIdx].Notes || '');
+  rows[rowIdx].Status = nextStatus;
+  rows[rowIdx].Notes = nextNotes;
+  if (nextStatus === 'Applied' && !rows[rowIdx].Date) {
+    rows[rowIdx].Date = new Date().toISOString().slice(0, 10);
+  }
+  const targetHeaders = getCsvHeadersForRows(rows, APPLY_JOBS_HEADERS);
+  fs.writeFileSync(targetFile, serializeCSV(targetHeaders, rows), 'utf8');
+
+  // Sync Applied / toggled Pending status into applied_jobs.csv
+  if (path.resolve(targetFile) !== path.resolve(masterPath)) {
+    const masterRows = parseCSV(fs.readFileSync(masterPath, 'utf8'));
+    const rowUrl = getJobUrlFromRow(rows[rowIdx]);
+    const normUrl = normalizeJobUrl(rowUrl);
+    const existingIdx = masterRows.findIndex((r) => normUrl && normalizeJobUrl(getJobUrlFromRow(r)) === normUrl);
+    if (nextStatus.toLowerCase() === 'applied') {
+      const record = {
+        Date: new Date().toISOString().slice(0, 10),
+        Company: rows[rowIdx].Company || '',
+        Role: rows[rowIdx].Role || '',
+        Location: rows[rowIdx].Location || '',
+        Platform: rows[rowIdx].Platform || '',
+        Job_URL: rowUrl,
+        Status: 'Applied',
+        Notes: nextNotes,
+      };
+      if (existingIdx >= 0) {
+        masterRows[existingIdx] = record;
+      } else {
+        masterRows.push(record);
+      }
+      fs.writeFileSync(masterPath, serializeCSV(APPLY_JOBS_HEADERS, masterRows), 'utf8');
+    } else if (existingIdx >= 0) {
+      masterRows[existingIdx].Status = nextStatus;
+      masterRows[existingIdx].Notes = nextNotes;
+      fs.writeFileSync(masterPath, serializeCSV(APPLY_JOBS_HEADERS, masterRows), 'utf8');
+    }
+  }
+
+  addLog('success', `Apply Jobs: marked "${rows[rowIdx].Company} - ${rows[rowIdx].Role}" as ${nextStatus}`);
+  res.json({ ok: true, job: rows[rowIdx] });
+});
+
+app.post('/api/apply-jobs/add', (req, res) => {
+  const cfg = loadConfig();
+  const appliedDir = getModeDir(cfg, 'apply-jobs');
+  const masterPath = ensureMasterAppliedCsv(appliedDir);
+  const { file, Company, Role, Location, Platform, Job_URL, Status, Notes } = req.body || {};
+  if (!Company || !Role || !Job_URL) {
+    return res.status(400).json({ error: 'Company, Role, and Job_URL are required' });
+  }
+  const targetFile = file ? path.resolve(file) : masterPath;
+  const rows = fs.existsSync(targetFile) ? parseCSV(fs.readFileSync(targetFile, 'utf8')) : [];
+  const newRow = {
+    Date: new Date().toISOString().slice(0, 10),
+    Company: String(Company).trim(),
+    Role: String(Role).trim(),
+    Location: String(Location || '').trim(),
+    Platform: String(Platform || 'Direct').trim(),
+    Job_URL: String(Job_URL).trim(),
+    Status: String(Status || 'Pending').trim(),
+    Notes: String(Notes || '').trim(),
+  };
+  rows.unshift(newRow);
+  fs.writeFileSync(targetFile, serializeCSV(APPLY_JOBS_HEADERS, rows), 'utf8');
+
+  if (newRow.Status.toLowerCase() === 'applied' && path.resolve(targetFile) !== path.resolve(masterPath)) {
+    const masterRows = parseCSV(fs.readFileSync(masterPath, 'utf8'));
+    masterRows.push(newRow);
+    fs.writeFileSync(masterPath, serializeCSV(APPLY_JOBS_HEADERS, masterRows), 'utf8');
+  }
+  addLog('info', `Apply Jobs: added "${newRow.Company} - ${newRow.Role}"`);
+  res.json({ ok: true, job: newRow });
 });
 
 const PORT = Number(process.env.PORT) || 3456;
