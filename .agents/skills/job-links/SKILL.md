@@ -82,6 +82,7 @@ Sort highest score first and group into:
      `Date,Company,Role,Location,Work_Mode,Salary,Platform,Fit_Score,Match_Notes,Apply_Link,Status,Notes`
    - Set `Apply_Link` to the direct, verified application URL, `Status` to `Pending`, and `Notes` to `""`.
    - Append newly returned jobs to `./JobLinks/history/seen_job_links.csv` (columns: `Date,Company,Role,Job_URL`).
+   - Always save under `./JobLinks/` (never create or write to `./AppliedJobs/`).
 2. **Reply in Chat:**
    - Present a clean, scannable list or table of the ranked jobs with:
      - **Company & Role**

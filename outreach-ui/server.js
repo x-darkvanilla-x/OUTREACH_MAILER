@@ -844,7 +844,12 @@ app.post('/api/config', (req, res) => {
   const update = {};
   if (body.clientDataDir !== undefined) update.clientDataDir = body.clientDataDir;
   if (body.jobsDir !== undefined) update.jobsDir = body.jobsDir;
-  if (body.appliedJobsDir !== undefined) update.appliedJobsDir = body.appliedJobsDir;
+  if (body.appliedJobsDir !== undefined) {
+    const trimmedAj = String(body.appliedJobsDir).trim();
+    update.appliedJobsDir = trimmedAj && path.basename(path.resolve(trimmedAj)).toLowerCase() === 'appliedjobs'
+      ? findDefaultAppliedJobsDir()
+      : body.appliedJobsDir;
+  }
   if (body.smtpHost !== undefined) update.smtpHost = body.smtpHost;
   if (body.smtpPort !== undefined) update.smtpPort = Number(body.smtpPort) || 465;
   if (body.smtpUser !== undefined) update.smtpUser = body.smtpUser;

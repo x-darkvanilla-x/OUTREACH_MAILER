@@ -46,6 +46,7 @@ For each candidate `Apply_Link`, check the actual application flow (use the `bro
 1. **Save Filtered CSV (compatible with `OutreachUI.exe` -> Apply Jobs):**
    - Write `./JobLinks/DD-MM-YYYY/no_login_jobs_HH-MM-SS.csv` using the standard `job-links` schema:
      `Date,Company,Role,Location,Work_Mode,Salary,Platform,Fit_Score,Match_Notes,Apply_Link,Status,Notes`
+   - Always save under `./JobLinks/` (never create or write to `./AppliedJobs/`).
    - Set `Apply_Link` to the **direct form URL** (the final URL where the fillable form appears).
    - Set `Status` to `Pending`.
    - Set `Notes` to a short form summary (e.g., `No login - Greenhouse direct form`, `No login - Lever /apply form`, `No login - Company career form`).
