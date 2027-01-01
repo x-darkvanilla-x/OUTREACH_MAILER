@@ -13,6 +13,8 @@ Finds active, open job postings across the web and job boards tailored to your e
    - Load `jobSearch` preferences:
      - `targetRoles` (e.g., Full Stack Developer, Frontend Developer, Next.js Developer, React Developer, React Native Developer, Product Manager)
      - `workMode` (`"remote"`, `"hybrid"`, `"onsite"`, or `"any"`)
+     - `maxYearsExperience` (hard cap on required years of experience, e.g., `3` for ~2–2.5 yrs experience)
+     - `excludeTitleKeywords` (e.g., `["Senior", "Sr.", "Lead", "Staff", "Principal", "Architect", "Director", "VP", "Head of"]`)
      - `locations` (e.g., `["Remote", "Mumbai", "Thane", "Pune", "Bangalore", "Hyderabad"]`)
      - `expectedSalary`, `expectedSalaryUSD`, `expectedSalaryINR`
      - `noticePeriod`, `workAuthorization`, `visaSponsorship`, `relocation`, `timezoneOverlap`
@@ -26,17 +28,22 @@ Finds active, open job postings across the web and job boards tailored to your e
 
 ## 2. Search for Live Open Postings (Web + Job Boards)
 
-Run targeted web searches across general web results, company career pages, direct ATS boards, and tech/remote job boards (skip `jobSearch.excludeCompanies`):
+Run targeted web searches across general web results, company career pages, direct ATS boards, and tech/remote job boards (skip `jobSearch.excludeCompanies`).
+
+**Query Filtering Rules (Accuracy + Speed):**
+- Always append negative title/experience operators when `maxYearsExperience <= 4`: `-Senior -Lead -Staff -Principal -"5+ years" -"6+ years" -"7+ years"`
+- When helpful, include junior/mid-level terms: `("Junior" OR "Associate" OR "1-3 years" OR "2+ years")`
+- **Pre-filter search snippets immediately:** Discard any snippet whose title contains `excludeTitleKeywords` or whose URL is already in `./JobLinks/history/seen_job_links.csv` *before* checking pages.
 
 1. **General Web & Company Career Pages (like `/find-business` & `/find-job`):**
-   - `"{role}" "{location}" ("apply" OR "careers" OR "hiring")`
-   - `"{role}" "{location}" (inurl:careers OR inurl:jobs OR intitle:"careers")`
-   - `"{role}" {top_skill} "{location}" "apply now"`
-2. **Direct ATS Boards (cleanest direct apply links):**
-   - `site:boards.greenhouse.io "{role}" "{location}"`
-   - `site:jobs.lever.co "{role}" "{location}"`
-   - `site:jobs.ashbyhq.com "{role}" "{location}"`
-   - `site:apply.workable.com "{role}" "{location}"`
+   - `"{role}" "{location}" ("apply" OR "careers" OR "hiring") -Senior -Lead -Staff`
+   - `"{role}" "{location}" (inurl:careers OR inurl:jobs OR intitle:"careers") -Senior -Lead`
+   - `"{role}" {top_skill} "{location}" "apply now" -Senior -"5+ years"`
+2. **Direct ATS Boards (cleanest direct apply links, fastest to verify):**
+   - `site:boards.greenhouse.io "{role}" "{location}" -Senior -Lead -Staff`
+   - `site:jobs.lever.co "{role}" "{location}" -Senior -Lead -Staff`
+   - `site:jobs.ashbyhq.com "{role}" "{location}" -Senior -Lead -Staff`
+   - `site:apply.workable.com "{role}" "{location}" -Senior -Lead -Staff`
 3. **Remote & Startup Tech Boards:**
    - `site:wellfound.com/jobs "{role}" "{location}"`
    - `site:workatastartup.com "{role}"`
@@ -47,20 +54,25 @@ Run targeted web searches across general web results, company career pages, dire
    - `site:instahyre.com "{role}" "{location}"`
    - `site:naukri.com "{role}" "{location}"` or `site:internshala.com "{role}"` (if relevant to experience level)
 
-## 3. Verify & Filter Against Expectations
+## 3. Verify & Filter Against Expectations (Fast Batch Check)
+
+First, run the parallel pre-checker script on all candidate URLs to check liveness, `seen_job_links.csv` duplicates, experience caps, and known ATS forms in one fast pass:
+```powershell
+node .agents/skills/no-login-jobs/check_jobs.mjs <url1> <url2> ...
+```
 
 For each candidate posting:
-1. **Verify Live & Open:** Confirm the URL resolves to an active, open job posting (skip 404s, closed listings, "no longer accepting applications", or generic search/category pages instead of a specific job link).
+1. **Verify Live & Open:** Confirm the URL resolves to an active, open job posting (skip `CLOSED`, 404s, "no longer accepting applications", or generic search/category pages).
 2. **Check Expectation Fit:**
    - **Role & Stack:** Matches `targetRoles` and `resumeData.skills`.
-   - **Experience Level:** Reasonable match for `resumeData.yearsOfExperience` (avoid senior/staff/principal roles requiring 7+ years unless the user asks for stretch roles).
+   - **Experience Level (Hard Filter):** Must be `<= maxYearsExperience` (e.g., `<= 3` years) and must NOT match `excludeTitleKeywords` (`Senior`, `Lead`, `Staff`, `Principal`, etc.). **Hard-reject** postings requiring 4+/5+ years—do NOT include them as stretch roles unless the user explicitly asks for senior/stretch roles.
    - **Work Mode, Location & Timezone:** Matches `workMode`, `locations`, `workAuthorization`, and `relocation` preferences (e.g., skip US-only remote roles that require US work authorization).
    - **Compensation:** If salary is listed, check alignment with `expectedSalary` / `expectedSalaryUSD` / `expectedSalaryINR`.
 3. **Deduplicate Across Runs (`./JobLinks/history/seen_job_links.csv`):**
    - Maintain `./JobLinks/history/seen_job_links.csv` (columns: `Date,Company,Role,Job_URL`).
    - Skip any posting whose normalized `Company + Role` or `Job_URL` was already returned in a previous run (unless the user asks to include previously seen links or deletes the CSV).
 4. **No-Login Form Check (when No-Login Mode is active):**
-   - Follow the **`no-login-jobs`** skill (`./.agents/skills/no-login-jobs/SKILL.md`) to open each candidate `Apply_Link` (and click through any "Apply" button/redirect), exclude any posting that requires login or account creation, and update `Apply_Link` to the final direct form URL.
+   - Follow the **`no-login-jobs`** skill (`./.agents/skills/no-login-jobs/SKILL.md`), using `check_jobs.mjs` results for known ATS platforms and only opening `NEEDS_BROWSER_CHECK` URLs in the `browser` subagent.
 
 ## 4. Score & Rank Results
 

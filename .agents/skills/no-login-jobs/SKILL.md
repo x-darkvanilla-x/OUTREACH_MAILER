@@ -19,15 +19,19 @@ Choose the input source based on the user's request:
    - **Tip for higher pass rate:** When `job-links` searches for candidates for `/no-login-jobs`, prioritize direct ATS boards (`boards.greenhouse.io`, `jobs.lever.co`, `jobs.ashbyhq.com`, `apply.workable.com`, `breezy.hr`, `recruitee.com`, `pinpointhq.com`) and direct company career pages over login-gated job portals (`wellfound.com`, `naukri.com`, `instahyre.com`, `cutshort.io`, `internshala.com`, `myworkdayjobs.com`).
    - Target enough candidates (e.g., **15–20 candidates** to yield **10+ verified no-login links**, or match the user's requested count).
 
-## 2. Verify Each Application URL for No-Login Form Access
+## 2. Verify Each Application URL for No-Login Form Access (Fast Parallel Check First)
 
-For each candidate `Apply_Link`, check the actual application flow (use the `browser` subagent for JS-rendered pages / multi-step Apply buttons, or direct page inspection when static):
-
-1. **Follow to the Actual Form:**
-   - Open the `Apply_Link`.
-   - If it lands on a job description page, click the primary **"Apply"** / **"Apply Now"** / **"Apply for this job"** button (or inspect its target URL) to reach the actual application form.
+1. **Run the Fast Parallel Pre-Checker (`check_jobs.mjs`):**
+   - Pass all candidate `Apply_Link` URLs in one batch:
+     ```powershell
+     node .agents/skills/no-login-jobs/check_jobs.mjs <url1> <url2> ...
+     ```
+   - This checks all URLs concurrently (~2–5 seconds total), filters out `SKIP_SEEN`, `CLOSED`, `LOGIN_REQUIRED`, and `FILTERED_EXP` (roles exceeding `maxYearsExperience` or matching `excludeTitleKeywords`), and automatically maps known no-login ATS boards (`Greenhouse`, `Lever`, `Ashby`, `Workable`, `Breezy HR`, `Pinpoint`, `Recruitee`) to their direct `applyUrl`.
+   - **Accept `PASS_NO_LOGIN` directly**—do **NOT** open these in the `browser` subagent.
+2. **Use `browser` Subagent ONLY for `NEEDS_BROWSER_CHECK`:**
+   - Only open custom company career pages flagged as `NEEDS_BROWSER_CHECK` in the `browser` subagent to click **"Apply"** / **"Apply Now"** and verify whether a fillable form appears without login.
    - If the button redirects to an external ATS or `/apply` URL, follow the redirect and record the final direct form URL.
-2. **Classify the Application Gate:**
+3. **Classify the Application Gate:**
    - **PASS (`No Login`):**
      - The page displays fillable form fields directly (`Name`, `Email`, `Phone`, `Resume/CV` file upload, `LinkedIn/GitHub`, `Submit` button) **without** requiring login, sign-up, or OAuth.
      - Typical examples: Greenhouse (`boards.greenhouse.io` / `job-boards.greenhouse.io`), Lever (`jobs.lever.co/*/apply`), Ashby (`jobs.ashbyhq.com`), Workable (`apply.workable.com`), Breezy, Recruitee, JazzHR, Pinpoint, Rippling, and direct company career forms.
@@ -37,7 +41,7 @@ For each candidate `Apply_Link`, check the actual application flow (use the `bro
      - Requires platform membership/login before applying (e.g., Workday account creation, LinkedIn Easy Apply, Naukri, Wellfound, Instahyre, Cutshort, Internshala, Indeed, Glassdoor, iCIMS/Taleo account walls).
    - **FAIL (`Closed / Broken` — Exclude from final list):**
      - 404, expired, or "no longer accepting applications".
-3. **Safety & Compliance:**
+4. **Safety & Compliance:**
    - **Never** submit an application, fill in personal data, create accounts, or bypass/solve CAPTCHAs. Only inspect up to the visible form state.
    - If a form is directly fillable without login *but* has a standard anti-bot CAPTCHA on the submit button, still mark it `PASS` and note `"CAPTCHA on submit"` in `Notes`.
 
