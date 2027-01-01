@@ -1,13 +1,12 @@
 {
   "name": "outreach-ui",
   "version": "1.0.0",
-  "description": "Swipe-style outreach reviewer and Nodemailer sender for ClientData CSVs",
+  "description": "Manual job application tracker for JobLinks CSVs",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
-    "express": "^4.21.2",
-    "nodemailer": "^6.10.0"
+    "express": "^4.21.2"
   }
 }

@@ -3,58 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Outreach Mailer</title>
+  <title>Apply Jobs Tracker</title>
   <style>
     :root {
-      --bg-grad: radial-gradient(circle at 20% 20%, #0b4d34 0%, #053322 55%, #032216 100%);
+      --bg-grad: radial-gradient(circle at 20% 20%, #2563eb 0%, #1e40af 55%, #1e1b4b 100%);
       --panel: #ffffff;
       --border: #e5e7eb;
       --text: #111827;
       --muted: #6b7280;
-      --emerald: #1b7f5a;
-      --emerald-hover: #146346;
-      --red: #dc2626;
-      --amber: #b45309;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
     }
-    body.jobs-mode {
-      --bg-grad: radial-gradient(circle at 20% 20%, #facc15 0%, #ca8a04 55%, #854d0e 100%);
-      --emerald: #b45309;
-      --emerald-hover: #92400e;
+    * {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    body.apply-jobs-mode {
-      --bg-grad: radial-gradient(circle at 20% 20%, #2563eb 0%, #1e40af 55%, #1e1b4b 100%);
-      --emerald: #2563eb;
-      --emerald-hover: #1d4ed8;
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
-    .mode-switch {
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .layout {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 18px;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 4px;
-      background: #f3f4f6;
-      padding: 4px;
-      border-radius: 10px;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
     }
-    .mode-switch button {
-      border: none;
-      background: transparent;
-      padding: 7px 6px;
-      border-radius: 7px;
-      font-weight: 600;
+    @media (min-width: 960px) {
+      body { height: 100vh; overflow: hidden; }
+      .layout { grid-template-columns: 30fr 70fr; height: 100vh; min-height: 0; align-items: stretch; }
+      .sidebar { min-height: 0; overflow-y: auto; padding-right: 2px; }
+      .main-pane { height: 100%; min-height: 0; overflow-y: auto; }
+    }
+
+    .sidebar { display: flex; flex-direction: column; gap: 14px; }
+    .side-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand { font-weight: 700; font-size: 16px; }
+    .pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    select, input, button {
+      font-family: inherit;
+      font-size: 13px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      padding: 7px 10px;
+    }
+    select { width: 100%; }
+    button { cursor: pointer; font-weight: 500; transition: 0.15s ease; }
+    button:hover { background: #f3f4f6; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row button { flex: 1; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
       font-size: 12px;
       color: var(--muted);
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #f1f3f5;
     }
-    .mode-switch button.active.clients {
-      background: #0b4d34;
-      color: #fff;
-    }
-    .mode-switch button.active.jobs {
-      background: #eab308;
-      color: #111827;
-    }
-    .mode-switch button.active.apply-jobs {
-      background: #2563eb;
-      color: #fff;
-    }
+    .stat-box { display: flex; flex-direction: column; }
+    .stat-num { font-size: 15px; font-weight: 700; color: var(--text); }
+    .stat-lbl { font-size: 11px; color: var(--muted); }
+    .folder-path { font-size: 11px; color: var(--muted); word-break: break-all; }
+
     .apply-card {
       background: #fff;
       border: 1px solid var(--border);
@@ -119,6 +159,7 @@
       cursor: pointer;
     }
     .quick-copy-btn:hover { background: #dbeafe; }
+
     .job-item-card {
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -210,319 +251,15 @@
       font-size: 12.5px;
       font-family: inherit;
     }
-    .resume-box {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      background: #fefce8;
-      border: 1px solid #fde047;
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-    }
-    .resume-box.show { display: flex; }
-    .resume-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .resume-check { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #854d0e; cursor: pointer; }
-    .resume-check input { width: auto; padding: 0; margin: 0; }
-    .resume-name { font-size: 11.5px; color: #713f12; word-break: break-all; }
-    .att-chip.auto-resume { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; font-weight: 600; }
-    * {
-      box-sizing: border-box;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    *::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
-    }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-grad);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    /* 2-Column 30-70 Desktop Grid */
-    .layout {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 14px 18px;
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (min-width: 960px) {
-      body { height: 100vh; overflow: hidden; }
-      .layout { grid-template-columns: 30fr 70fr; height: 100vh; min-height: 0; align-items: stretch; }
-      .sidebar { min-height: 0; overflow-y: auto; padding-right: 2px; }
-      .main-pane { height: 100%; min-height: 0; overflow-y: auto; }
-      .compose-window { height: 100%; min-height: 0; }
-    }
-
-    .sidebar { display: flex; flex-direction: column; gap: 14px; }
-    .side-card {
-      background: rgba(255, 255, 255, 0.97);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .brand { font-weight: 700; font-size: 16px; }
-    .pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
-    .pill.dry { background: #fef3c7; color: var(--amber); border: 1px solid #fcd34d; }
-    .pill.live { background: #d1fae5; color: var(--emerald); border: 1px solid #6ee7b7; }
-
-    .field-group { display: flex; flex-direction: column; gap: 5px; }
-    .field-group label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    select, input, button {
-      font-family: inherit;
-      font-size: 13px;
-      border-radius: 8px;
-      border: 1px solid #d1d5db;
-      background: #fff;
-      color: var(--text);
-      padding: 7px 10px;
-    }
-    select { width: 100%; }
-    button { cursor: pointer; font-weight: 500; transition: 0.15s ease; }
-    button:hover { background: #f3f4f6; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .btn-row button { flex: 1; }
-    .btn-sm { padding: 3px 9px; font-size: 12px; border-radius: 6px; }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-      background: #f9fafb;
-      padding: 10px;
-      border-radius: 8px;
-      border: 1px solid #f1f3f5;
-    }
-    .stats-grid b { color: var(--text); }
-    .folder-path { font-size: 11px; color: var(--muted); word-break: break-all; }
-
-    /* Brand / Prospect Info Card */
-    .prospect-title { font-size: 18px; font-weight: 700; margin: 0; }
-    .prospect-sub { font-size: 12.5px; color: var(--muted); }
-    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-    .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; background: #f3f4f6; color: var(--muted); }
-    .badge.hot { background: #fee2e2; color: var(--red); }
-    .badge.warm { background: #fef3c7; color: var(--amber); }
-    .badge.mx-ok { background: #d1fae5; color: var(--emerald); }
-    .badge.mx-bad { background: #fee2e2; color: var(--red); }
-
-    .contact-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12.5px;
-      padding: 6px 0;
-      border-bottom: 1px solid #f3f4f6;
-      word-break: break-word;
-    }
-    .contact-item:last-of-type { border-bottom: none; }
-    a { color: var(--emerald); text-decoration: none; font-weight: 500; font-size: 12.5px; word-break: break-all; }
-    a:hover { text-decoration: underline; }
-    .ui-strip {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.5;
-      background: #f9fafb;
-      padding: 9px 10px;
-      border-radius: 8px;
-      border: 1px solid #f1f3f5;
-    }
-
-    /* Right 70% Compose Pane */
-    .main-pane { display: flex; flex-direction: column; }
-    .compose-window {
-      background: var(--panel);
-      border-radius: 14px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .window-bar {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      padding: 13px 20px;
-      border-bottom: 1px solid #f1f3f5;
-    }
-    .traffic-lights { display: flex; align-items: center; gap: 7px; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-    .dot.red { background: #ff5f57; }
-    .dot.yellow { background: #febc2e; }
-    .dot.green { background: #28c840; }
-    .window-title { font-size: 14px; font-weight: 600; color: var(--text); text-align: center; }
-    .window-right { display: flex; justify-content: flex-end; gap: 6px; }
-    .mode-tab {
-      border: 1px solid #e5e7eb;
-      background: #fff;
-      padding: 4px 11px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .mode-tab.active { background: #e6f4ee; color: var(--emerald); border-color: #a7f3d0; font-weight: 600; }
-
-    .compose-field {
-      display: flex;
-      align-items: center;
-      padding: 4px 22px;
-      border-bottom: 1px solid #f1f3f5;
-      min-height: 44px;
-      gap: 10px;
-    }
-    .compose-field label { font-size: 13.5px; color: var(--muted); min-width: 52px; }
-    .compose-field input.subject-input {
-      flex: 1;
-      border: none;
-      outline: none;
-      padding: 7px 0;
-      font-size: 14px;
-      font-weight: 600;
-      background: transparent;
-      color: var(--text);
-    }
-    .chip-input-wrap {
-      flex: 1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 0;
-    }
-    .chip-input-wrap input {
-      flex: 1;
-      min-width: 170px;
-      border: none;
-      outline: none;
-      padding: 4px 0;
-      font-size: 13.5px;
-      background: transparent;
-    }
-    .email-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12.5px;
-      color: var(--text);
-    }
-    .email-chip button {
-      border: none;
-      background: transparent;
-      padding: 0 2px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1;
-    }
-    .email-chip button:hover { color: var(--red); background: transparent; }
-    .cc-bcc { font-size: 12.5px; color: var(--muted); display: flex; gap: 10px; }
-    .cc-bcc span { cursor: pointer; }
-    .cc-bcc span:hover { text-decoration: underline; color: var(--text); }
-
-    .compose-body { padding: 18px 24px 12px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
-    .rich-editor {
-      flex: 1;
-      outline: none;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: #1f2937;
-      white-space: pre-wrap;
-      word-break: break-word;
-      cursor: text;
-    }
-    .rich-editor a { color: #0b57d0; text-decoration: underline; font-size: inherit; cursor: pointer; }
-
-    .attachments-bar {
-      padding: 6px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      border-top: 1px solid #f1f3f5;
-      background: #fafafa;
-    }
-    .att-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff;
-      border: 1px solid #d1d5db;
-      border-radius: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
-    }
-    .att-chip button { border: none; padding: 0 2px; color: var(--muted); background: transparent; }
-    .att-chip button:hover { color: var(--red); background: transparent; }
-
-    .compose-footer {
-      padding: 12px 22px 15px;
-      border-top: 1px solid #f1f3f5;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .footer-tools { display: flex; align-items: center; gap: 6px; }
-    .tool-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      padding: 6px 9px;
-      border-radius: 6px;
-      font-size: 14px;
-      color: var(--muted);
-    }
-    .tool-btn:hover { background: #f3f4f6; color: var(--text); }
-    .footer-actions { display: flex; align-items: center; gap: 8px; }
-    .btn-dont-send {
-      background: #fff;
-      color: var(--red);
-      border: 1px solid #fecaca;
-      padding: 8px 15px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-    .btn-dont-send:hover { background: #fef2f2; }
-    .btn-draft {
-      background: #fff;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      padding: 8px 15px;
-      border-radius: 8px;
-      font-weight: 600;
-    }
-    .btn-draft:hover { background: #f9fafb; }
-    .btn-send {
-      background: var(--emerald);
+    .btn-primary {
+      background: var(--accent);
       color: #fff;
-      border: 1px solid var(--emerald);
-      padding: 8px 20px;
+      border: 1px solid var(--accent);
+      padding: 8px 18px;
       border-radius: 8px;
       font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
-    .btn-send:hover { background: var(--emerald-hover); }
-    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:hover { background: var(--accent-hover); }
 
     .toast {
       position: fixed;
@@ -553,7 +290,7 @@
       background: var(--panel);
       border-radius: 14px;
       width: 100%;
-      max-width: 460px;
+      max-width: 440px;
       padding: 20px;
       display: flex;
       flex-direction: column;
@@ -562,14 +299,6 @@
     }
     .modal h3 { margin: 0 0 4px; }
     .modal label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-    .modal .row-check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 13px; }
-    .empty-state {
-      text-align: center;
-      padding: 64px 24px;
-      background: var(--panel);
-      border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-    }
 
     .console-drawer {
       position: fixed;
@@ -643,25 +372,8 @@
     <aside class="sidebar">
       <div class="side-card">
         <div class="brand-row">
-          <span class="brand" id="brandTitle">Outreach Mailer</span>
-          <span id="modePill" class="pill dry">DRY RUN</span>
-        </div>
-
-        <div class="mode-switch" role="tablist" aria-label="Outreach Mode">
-          <button type="button" id="modeClientsBtn" class="active clients">Clients</button>
-          <button type="button" id="modeJobsBtn" class="jobs">Jobs</button>
-          <button type="button" id="modeApplyJobsBtn" class="apply-jobs">Apply Jobs</button>
-        </div>
-
-        <div class="resume-box" id="resumeBox">
-          <div class="resume-top">
-            <label class="resume-check">
-              <input type="checkbox" id="attachResumeChk" checked />
-              <span>Attach Resume on all</span>
-            </label>
-            <button type="button" id="uploadResumeBtn" class="btn-sm">Upload PDF</button>
-          </div>
-          <div class="resume-name" id="resumeStatusText">Checking resume.pdf...</div>
+          <span class="brand">Apply Jobs</span>
+          <span class="pill">TRACKER</span>
         </div>
 
         <div class="field-group">
@@ -669,43 +381,27 @@
           <select id="fileSelect" title="Select CSV"></select>
         </div>
 
-        <div class="field-group">
-          <label>View Filter</label>
-          <select id="viewFilter" title="Filter prospects">
-            <option value="remaining">Remaining</option>
-            <option value="draft">Drafts</option>
-            <option value="sent">Sent</option>
-            <option value="dont_send">Don't send</option>
-            <option value="all">All</option>
-          </select>
-        </div>
-
         <div class="btn-row">
           <button id="refreshFilesBtn">Rescan</button>
-          <button id="verifyAllBtn" title="Check all emails in CSV for 550 bounces">Verify Emails</button>
-          <button id="settingsBtn">Settings</button>
-          <button id="consoleToggleBtn" title="Show live server & send console">Console</button>
+          <button id="settingsBtn">Folder</button>
+          <button id="consoleToggleBtn" title="Show live server console">Console</button>
         </div>
-
-        <button id="autoSendAllBtn" class="btn-send" style="width:100%;">Auto Send All Unsent</button>
 
         <div class="stats-grid" id="statsGrid"></div>
         <div class="folder-path" id="folderText"></div>
       </div>
 
-      <div class="side-card" id="prospectSidebar"></div>
+      <div class="side-card" id="jobSidebar"></div>
     </aside>
 
-    <section class="main-pane" id="composeStage"></section>
+    <section class="main-pane" id="mainStage"></section>
   </div>
 
-  <input type="file" id="attachFileInput" multiple style="display:none;" />
-  <input type="file" id="resumePdfInput" accept="application/pdf" style="display:none;" />
   <div class="toast" id="toast"></div>
 
   <div class="console-drawer" id="consoleDrawer" aria-live="polite">
     <div class="console-header">
-      <span>Console Output (Server &amp; Mailer)</span>
+      <span>Console Output</span>
       <div class="console-actions">
         <button type="button" id="consoleCopyBtn">Copy</button>
         <button type="button" id="consoleClearBtn">Clear</button>
@@ -717,184 +413,49 @@
 
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal">
-      <h3>Gmail &amp; Folder Settings</h3>
-      <label>ClientData Folder Path
-        <input id="cfgDir" type="text" placeholder="./ClientData" />
-      </label>
-      <label>Sender Name
-        <input id="cfgName" type="text" placeholder="Your Name" />
-      </label>
-      <label>Gmail Address
-        <input id="cfgUser" type="email" placeholder="you@gmail.com" />
-      </label>
-      <label>Google App Password (16 chars, leave blank to keep existing)
-        <input id="cfgPass" type="password" placeholder="xxxx xxxx xxxx xxxx" />
-      </label>
-      <label class="row-check">
-        <input id="cfgDryRun" type="checkbox" />
-        <span>Dry-Run Mode (test without sending real emails)</span>
-      </label>
-      <label class="row-check">
-        <input id="cfgPlainTextOnly" type="checkbox" />
-        <span>Plain-Text Only (no HTML wrapper; better Primary inbox placement)</span>
-      </label>
-      <div style="display:flex;gap:8px;">
-        <label style="flex:1;">Min Delay (sec)
-          <input id="cfgMinDelay" type="number" min="0" placeholder="45" />
-        </label>
-        <label style="flex:1;">Max Delay (sec)
-          <input id="cfgMaxDelay" type="number" min="0" placeholder="90" />
-        </label>
-        <label style="flex:1;">Daily Cap (0 = off)
-          <input id="cfgDailyCap" type="number" min="0" placeholder="30" />
-        </label>
-      </div>
-      <label class="row-check">
-        <input id="cfgHideNoEmail" type="checkbox" />
-        <span>Hide entries without Email</span>
-      </label>
-      <label class="row-check">
-        <input id="cfgHideNoPhone" type="checkbox" />
-        <span>Hide entries without Phone</span>
-      </label>
-      <label class="row-check">
-        <input id="cfgHideInvalidEmail" type="checkbox" />
-        <span>Hide invalid / bounced Emails (550 / Dead MX)</span>
+      <h3>JobLinks Folder Settings</h3>
+      <label>JobLinks Folder Path
+        <input id="cfgDir" type="text" placeholder="./JobLinks" />
       </label>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
         <button id="closeSettingsBtn">Cancel</button>
-        <button id="saveSettingsBtn" class="btn-send">Save Settings</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="autoSendModal">
-    <div class="modal">
-      <h3>Auto Send All Unsent Emails</h3>
-      <div id="autoSendSummary" style="font-size:13px;line-height:1.5;color:#374151;"></div>
-      <label class="row-check" id="autoSendConfirmRow" style="margin-top:6px;">
-        <input id="autoSendReadChk" type="checkbox" />
-        <span>Yes, I am sure and I have read/reviewed all the emails.</span>
-      </label>
-      <div id="autoSendProgress" style="display:none;font-size:12.5px;color:#111827;background:#f9fafb;padding:8px 10px;border-radius:8px;border:1px solid #e5e7eb;"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
-        <button id="closeAutoSendBtn">Cancel</button>
-        <button id="startAutoSendBtn" class="btn-send" disabled>Send All</button>
+        <button id="saveSettingsBtn" class="btn-primary">Save</button>
       </div>
     </div>
   </div>
 
   <script>
-    let allProspects = [];
-    let queue = [];
-    let currentIdx = 0;
-    let activeTab = 'email';
-    let currentFile = '';
     let configState = {};
-    let showCc = false;
-    let showBcc = false;
-    let toList = [];
-    let ccList = [];
-    let bccList = [];
-    let attachments = [];
-    let activeOutreachMode = 'clients';
-    let resumeInfo = { exists: false, filename: 'Resume.pdf' };
-    let attachResumeAll = true;
+    let currentFile = '';
+    let applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
+    let applyJobsFilter = 'actionable';
 
-    const toastEl = document.getElementById('toast');
-    function showToast(msg, ms = 2600) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastEl._t);
-      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), ms);
+    function showToast(msg, duration = 2600) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), duration);
     }
 
-    async function copyText(txt, label) {
-      if (!txt || txt === 'not listed') return showToast(`No ${label} listed`);
-      await navigator.clipboard.writeText(txt);
-      showToast(`Copied ${label}: ${txt}`);
+    async function copyText(val, label) {
+      if (!val) return showToast(`No ${label} set in Data.json`);
+      await navigator.clipboard.writeText(val);
+      showToast(`Copied ${label}`);
+    }
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     async function loadConfig() {
       const res = await fetch('/api/config');
       configState = await res.json();
-      if (configState.hideNoEmail === undefined) {
-        configState.hideNoEmail = localStorage.getItem('outreach_hideNoEmail') === '1';
-      } else {
-        localStorage.setItem('outreach_hideNoEmail', configState.hideNoEmail ? '1' : '0');
-      }
-      if (configState.hideNoPhone === undefined) {
-        configState.hideNoPhone = localStorage.getItem('outreach_hideNoPhone') === '1';
-      } else {
-        localStorage.setItem('outreach_hideNoPhone', configState.hideNoPhone ? '1' : '0');
-      }
-      if (configState.hideInvalidEmail === undefined) {
-        configState.hideInvalidEmail = localStorage.getItem('outreach_hideInvalidEmail') === '1';
-      } else {
-        localStorage.setItem('outreach_hideInvalidEmail', configState.hideInvalidEmail ? '1' : '0');
-      }
-      const pill = document.getElementById('modePill');
-      if (configState.dryRun) {
-        pill.textContent = 'DRY RUN';
-        pill.className = 'pill dry';
-      } else {
-        pill.textContent = 'LIVE SMTP';
-        pill.className = 'pill live';
-      }
-      if (activeOutreachMode === 'apply-jobs') {
-        document.getElementById('folderText').textContent = configState.appliedJobsDir || '';
-      } else if (activeOutreachMode === 'jobs') {
-        document.getElementById('folderText').textContent = configState.jobsDir || '';
-      } else {
-        document.getElementById('folderText').textContent = configState.clientDataDir || '';
-      }
-    }
-
-    async function loadResumeInfo() {
-      try {
-        const res = await fetch('/api/resume');
-        resumeInfo = await res.json();
-        const el = document.getElementById('resumeStatusText');
-        if (resumeInfo.exists) {
-          el.textContent = `PDF: ${resumeInfo.filename} (from resume.pdf)`;
-        } else {
-          el.textContent = `No resume.pdf found in root - click Upload PDF`;
-        }
-        renderAttachments();
-      } catch {}
-    }
-
-    let applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
-    let applyJobsFilter = 'actionable';
-
-    async function setOutreachMode(mode) {
-      activeOutreachMode = mode === 'jobs' ? 'jobs' : (mode === 'apply-jobs' ? 'apply-jobs' : 'clients');
-      document.body.classList.toggle('jobs-mode', activeOutreachMode === 'jobs');
-      document.body.classList.toggle('apply-jobs-mode', activeOutreachMode === 'apply-jobs');
-      document.getElementById('modeClientsBtn').classList.toggle('active', activeOutreachMode === 'clients');
-      document.getElementById('modeJobsBtn').classList.toggle('active', activeOutreachMode === 'jobs');
-      document.getElementById('modeApplyJobsBtn').classList.toggle('active', activeOutreachMode === 'apply-jobs');
-      document.getElementById('brandTitle').textContent =
-        activeOutreachMode === 'apply-jobs'
-          ? 'Apply Jobs · TRACKER'
-          : (activeOutreachMode === 'jobs' ? 'Outreach Mailer · JOBS' : 'Outreach Mailer · CLIENTS');
-      document.getElementById('resumeBox').classList.toggle('show', activeOutreachMode === 'jobs');
-      const isEmailMode = activeOutreachMode !== 'apply-jobs';
-      document.getElementById('viewFilter').closest('.field-group').style.display = isEmailMode ? '' : 'none';
-      document.getElementById('verifyAllBtn').style.display = isEmailMode ? '' : 'none';
-      document.getElementById('autoSendAllBtn').style.display = isEmailMode ? '' : 'none';
-      document.getElementById('folderText').textContent =
-        activeOutreachMode === 'apply-jobs'
-          ? (configState.appliedJobsDir || '')
-          : (activeOutreachMode === 'jobs' ? (configState.jobsDir || '') : (configState.clientDataDir || ''));
-      if (activeOutreachMode === 'jobs') {
-        await loadResumeInfo();
-      }
-      await loadFiles(false);
+      document.getElementById('folderText').textContent = configState.jobLinksDir || '';
     }
 
     async function loadFiles(preserveSelection = true) {
-      const res = await fetch(`/api/files?mode=${encodeURIComponent(activeOutreachMode)}`);
+      const res = await fetch('/api/files');
       const data = await res.json();
       const sel = document.getElementById('fileSelect');
       const prev = sel.value;
@@ -904,8 +465,8 @@
         opt.value = '';
         opt.textContent = 'No CSV files found';
         sel.appendChild(opt);
-        allProspects = [];
-        rebuildQueue();
+        applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
+        renderApplyJobsView();
         return;
       }
       data.files.forEach((f) => {
@@ -918,31 +479,18 @@
         sel.value = prev;
       }
       currentFile = sel.value;
-      await loadProspects(currentFile);
+      await loadJobs(currentFile);
     }
 
-    async function loadProspects(filePath) {
+    async function loadJobs(filePath) {
       if (!filePath) {
-        if (activeOutreachMode === 'apply-jobs') {
-          applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
-          renderApplyJobsView();
-        }
-        return;
-      }
-      if (activeOutreachMode === 'apply-jobs') {
-        const res = await fetch(`/api/apply-jobs?file=${encodeURIComponent(filePath)}`);
-        applyJobsData = await res.json();
+        applyJobsData = { jobs: [], candidate: {}, file: '', isMaster: false };
         renderApplyJobsView();
         return;
       }
-      const res = await fetch(`/api/prospects?file=${encodeURIComponent(filePath)}&mode=${encodeURIComponent(activeOutreachMode)}`);
-      const data = await res.json();
-      allProspects = data.prospects || [];
-      rebuildQueue();
-    }
-
-    function escHtml(s) {
-      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const res = await fetch(`/api/apply-jobs?file=${encodeURIComponent(filePath)}`);
+      applyJobsData = await res.json();
+      renderApplyJobsView();
     }
 
     async function updateApplyJobStatus(index, jobUrl, status, notes) {
@@ -960,7 +508,7 @@
       const data = await res.json();
       if (!res.ok) return showToast(`Error: ${data.error}`, 3500);
       showToast(`Marked as ${status}`);
-      await loadProspects(applyJobsData.file);
+      await loadJobs(applyJobsData.file);
     }
 
     function renderApplyJobsView() {
@@ -987,8 +535,8 @@
         return true;
       });
 
-      const sideEl = document.getElementById('prospectSidebar');
-      sideEl.innerHTML = `<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:8px;">Jobs in CSV (${filtered.length})</div>` +
+      const sideEl = document.getElementById('jobSidebar');
+      sideEl.innerHTML = `<div style="font-size:12px;font-weight:700;color:#374151;margin-bottom:4px;">Jobs in CSV (${filtered.length})</div>` +
         (filtered.length
           ? filtered.map((j) => `<div style="padding:7px 8px;border-bottom:1px solid #f3f4f6;font-size:12px;">
               <div style="font-weight:600;color:#111827;">${escHtml(j.Company)}</div>
@@ -997,7 +545,7 @@
           : '<div style="font-size:12px;color:#6b7280;">No jobs match this filter.</div>');
 
       const c = applyJobsData.candidate || {};
-      const stage = document.getElementById('composeStage');
+      const stage = document.getElementById('mainStage');
       stage.innerHTML = `
         <div class="apply-card">
           <div class="apply-toolbar">
@@ -1059,7 +607,7 @@
                   </div>
                 </div>
               `;
-            }).join('') : '<div style="padding:24px;text-align:center;color:#6b7280;">No jobs in this filter.</div>'}
+            }).join('') : '<div style="padding:24px;text-align:center;color:#6b7280;">No jobs in this filter. Run <code>/job-links</code> or <code>/no-login-jobs</code> to generate a CSV in <code>JobLinks/</code>.</div>'}
           </div>
         </div>
       `;
@@ -1082,791 +630,28 @@
       });
     }
 
-    function parseEmailList(str) {
-      return String(str || '').split(',').map((s) => s.trim()).filter((e) => e && e.includes('@'));
-    }
-
-    function initProspectComposeState() {
-      const p = queue[currentIdx];
-      showCc = false;
-      showBcc = false;
-      attachments = [];
-      toList = p ? parseEmailList(p.emailClean) : [];
-      ccList = [];
-      bccList = [];
-    }
-
-    function getVisibleProspects() {
-      return allProspects.filter((p) => {
-        if (configState.hideNoEmail && !p.emailClean) return false;
-        if (configState.hideNoPhone && (!p.phone || p.phone.toLowerCase() === 'not listed')) return false;
-        if (configState.hideInvalidEmail && (p.emailVerifyStatus === 'invalid' || p.mxStatus === 'Dead MX')) return false;
-        return true;
-      });
-    }
-
-    function rebuildQueue() {
-      const filter = document.getElementById('viewFilter').value;
-      const base = getVisibleProspects();
-      if (filter === 'remaining') {
-        queue = base.filter((p) => !p.historyStatus);
-      } else if (filter === 'draft') {
-        queue = base.filter((p) => p.historyStatus === 'draft');
-      } else if (filter === 'sent') {
-        queue = base.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent');
-      } else if (filter === 'dont_send') {
-        queue = base.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped');
-      } else {
-        queue = [...base];
-      }
-      currentIdx = 0;
-      initProspectComposeState();
-      renderStats();
-      renderView();
-    }
-
-    function renderStats() {
-      const visible = getVisibleProspects();
-      const total = visible.length;
-      const sent = visible.filter((p) => p.historyStatus === 'sent' || p.historyStatus === 'dry_run_sent').length;
-      const drafts = visible.filter((p) => p.historyStatus === 'draft').length;
-      const dontSend = visible.filter((p) => p.historyStatus === 'dont_send' || p.historyStatus === 'skipped').length;
-      const remaining = visible.filter((p) => !p.historyStatus).length;
-      document.getElementById('statsGrid').innerHTML = `
-        <div>Total: <b>${total}</b></div>
-        <div>Remaining: <b>${remaining}</b></div>
-        <div>Drafts: <b>${drafts}</b></div>
-        <div>Sent: <b>${sent}</b></div>
-        <div>Don't send: <b>${dontSend}</b></div>
-      `;
-    }
-
-    function escapeHtml(str) {
-      return (str || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    function linkifyHtml(str) {
-      return escapeHtml(str)
-        .replace(/(https?:\/\/[^\s<)]+)/g, (url) => {
-          const clean = url.replace(/[.,;!?)]+$/, '');
-          const trail = url.slice(clean.length);
-          return `<a href="${clean}" target="_blank" rel="noopener">${clean}</a>${trail}`;
-        })
-        .replace(/\r?\n/g, '<br>');
-    }
-
-    function renderChipField(containerId, list, placeholder, onUpdate) {
-      const wrap = document.getElementById(containerId);
-      if (!wrap) return;
-      wrap.innerHTML = '';
-      list.forEach((email, idx) => {
-        const chip = document.createElement('span');
-        chip.className = 'email-chip';
-        chip.innerHTML = `<span>${escapeHtml(email)}</span><button type="button" title="Remove">&times;</button>`;
-        chip.querySelector('button').onclick = () => {
-          list.splice(idx, 1);
-          renderChipField(containerId, list, placeholder, onUpdate);
-          if (onUpdate) onUpdate();
-        };
-        wrap.appendChild(chip);
-      });
-      const inp = document.createElement('input');
-      inp.type = 'text';
-      inp.placeholder = list.length ? 'Add another email + Enter' : placeholder;
-      const commit = () => {
-        const parts = parseEmailList(inp.value);
-        if (parts.length) {
-          parts.forEach((e) => { if (!list.includes(e)) list.push(e); });
-          inp.value = '';
-          renderChipField(containerId, list, placeholder, onUpdate);
-          if (onUpdate) onUpdate();
-        }
-      };
-      inp.addEventListener('keydown', (e) => {
-        if (['Enter', ',', 'Tab'].includes(e.key) && inp.value.trim()) {
-          e.preventDefault();
-          commit();
-        } else if (e.key === 'Backspace' && !inp.value && list.length) {
-          list.pop();
-          renderChipField(containerId, list, placeholder, onUpdate);
-          if (onUpdate) onUpdate();
-        }
-      });
-      inp.addEventListener('blur', commit);
-      wrap.appendChild(inp);
-    }
-
-    function updateSendButtonState() {
-      const btn = document.getElementById('sendBtn');
-      if (!btn) return;
-      if (activeTab === 'wa') {
-        btn.disabled = false;
-        btn.textContent = 'Copy WhatsApp';
-        return;
-      }
-      const hasEmail = toList.length > 0;
-      btn.disabled = !hasEmail;
-      const sendIcon = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
-      btn.innerHTML = hasEmail ? (configState.dryRun ? `${sendIcon} Send (Dry Run)` : `${sendIcon} Send`) : 'No Email';
-    }
-
-    function renderAttachments() {
-      const bar = document.getElementById('attachmentsBar');
-      if (!bar) return;
-      const showAutoResume = activeOutreachMode === 'jobs' && attachResumeAll && resumeInfo.exists;
-      if (!attachments.length && !showAutoResume) {
-        bar.style.display = 'none';
-        bar.innerHTML = '';
-        return;
-      }
-      bar.style.display = 'flex';
-      bar.innerHTML = '';
-      if (showAutoResume) {
-        const chip = document.createElement('span');
-        chip.className = 'att-chip auto-resume';
-        chip.innerHTML = `<span>&#128206; ${escapeHtml(resumeInfo.filename)} (Resume)</span>`;
-        bar.appendChild(chip);
-      }
-      attachments.forEach((att, idx) => {
-        const chip = document.createElement('span');
-        chip.className = 'att-chip';
-        chip.innerHTML = `<span>&#128206; ${escapeHtml(att.filename)}</span><button type="button">&times;</button>`;
-        chip.querySelector('button').onclick = () => {
-          attachments.splice(idx, 1);
-          renderAttachments();
-        };
-        bar.appendChild(chip);
-      });
-    }
-
-    function renderView() {
-      const side = document.getElementById('prospectSidebar');
-      const stage = document.getElementById('composeStage');
-
-      if (!queue.length || currentIdx >= queue.length) {
-        side.innerHTML = `<div class="prospect-sub">No active prospect selected.</div>`;
-        stage.innerHTML = `
-          <div class="empty-state">
-            <h2>No prospects in this view</h2>
-            <p style="color:var(--muted);">Switch the filter on the left (Remaining / Drafts / Sent / Don't send) or pick another CSV file.</p>
-            <button id="resetFileBtn" class="btn-draft" style="margin-top:10px;">Reset History for This File</button>
-          </div>`;
-        const rb = document.getElementById('resetFileBtn');
-        if (rb) rb.onclick = async () => {
-          await fetch('/api/reset-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ keys: allProspects.map((p) => p.key), mode: activeOutreachMode }),
-          });
-          await loadProspects(currentFile);
-          showToast('History cleared for this CSV');
-        };
-        return;
-      }
-
-      const p = queue[currentIdx];
-      const tierCls = (p.tier || '').toLowerCase() === 'hot' ? 'hot' : 'warm';
-      const mxCls = p.mxStatus.includes('Active MX') ? 'mx-ok' : (p.mxStatus.includes('Dead') ? 'mx-bad' : '');
-
-      side.innerHTML = `
-        <div>
-          <h2 class="prospect-title">${escapeHtml(p.name)}</h2>
-          <div class="prospect-sub">${escapeHtml(p.niche)} · ${escapeHtml(p.city)}, ${escapeHtml(p.region)} · ${currentIdx + 1}/${queue.length}</div>
-        </div>
-        <div class="badges">
-          ${p.historyStatus ? `<span class="badge">${escapeHtml(p.historyStatus)}</span>` : ''}
-          <span class="badge ${tierCls}">${escapeHtml(p.tier)} (${escapeHtml(p.score)})</span>
-          <span class="badge">${escapeHtml(p.issueCase)}</span>
-          <span class="badge ${mxCls}">${escapeHtml(p.mxStatus)}</span>
-        </div>
-        <div>
-          <div class="contact-item">
-            <span><b>Email:</b> ${escapeHtml(p.emailRaw)}</span>
-            <button class="btn-sm" id="copyEmailBtn">Copy</button>
-          </div>
-          <div class="contact-item">
-            <span><b>Phone:</b> ${escapeHtml(p.phone)}</span>
-            <button class="btn-sm" id="copyPhoneBtn">Copy</button>
-          </div>
-          <div class="contact-item">
-            <a href="${escapeHtml(p.website)}" target="_blank" rel="noopener">${escapeHtml(p.website)} &nearr;</a>
-          </div>
-        </div>
-        <div class="ui-strip"><b>UI &amp; Style:</b><br/>${escapeHtml(p.uiStyleNotes)}<br/><b>Load:</b> ${escapeHtml(p.loadTimeMs)}ms</div>
-      `;
-
-      stage.innerHTML = `
-        <div class="compose-window">
-          <div class="window-bar">
-            <div class="traffic-lights">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="window-title">New message</div>
-            <div class="window-right">
-              <button class="mode-tab ${activeTab === 'email' ? 'active' : ''}" id="tabEmail">Email</button>
-              <button class="mode-tab ${activeTab === 'wa' ? 'active' : ''}" id="tabWa">WhatsApp</button>
-            </div>
-          </div>
-
-          <div id="composeBody" style="display:flex;flex-direction:column;flex:1;overflow:hidden;"></div>
-          <div class="attachments-bar" id="attachmentsBar" style="display:none;"></div>
-
-          <div class="compose-footer">
-            <div class="footer-tools">
-              <button type="button" class="tool-btn" id="attachBtn" title="Attach files">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
-              </button>
-              <button type="button" class="tool-btn" id="linkBtn" title="Insert link">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              </button>
-              <button type="button" class="tool-btn" id="boldBtn" title="Bold selected text" style="font-weight:700;font-size:15px;">B</button>
-            </div>
-            <div class="footer-actions">
-              <button class="btn-draft" id="prevBtn" title="Previous prospect (no status change)" ${currentIdx === 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>&larr; Prev</button>
-              <button class="btn-draft" id="nextBtn" title="Next prospect (no status change)" ${currentIdx >= queue.length - 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : ''}>Next &rarr;</button>
-              <button class="btn-dont-send" id="dontSendBtn">Don't send</button>
-              <button class="btn-draft" id="draftBtn">Draft</button>
-              <button class="btn-send" id="sendBtn"></button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const composeBody = document.getElementById('composeBody');
-      if (activeTab === 'email') {
-        composeBody.innerHTML = `
-          <div class="compose-field">
-            <label>To</label>
-            <div class="chip-input-wrap" id="toChips"></div>
-            <div class="cc-bcc">
-              <span id="toggleCcBtn">Cc</span>
-              <span id="toggleBccBtn">Bcc</span>
-            </div>
-          </div>
-          <div class="compose-field" id="ccRow" style="display:${showCc ? 'flex' : 'none'};">
-            <label>Cc</label>
-            <div class="chip-input-wrap" id="ccChips"></div>
-          </div>
-          <div class="compose-field" id="bccRow" style="display:${showBcc ? 'flex' : 'none'};">
-            <label>Bcc</label>
-            <div class="chip-input-wrap" id="bccChips"></div>
-          </div>
-          <div class="compose-field">
-            <label>Subject</label>
-            <input id="editSubject" class="subject-input" type="text" value="${escapeHtml(p.subject)}" placeholder="Subject" />
-          </div>
-          <div class="compose-body">
-            <div class="rich-editor" id="richBody" contenteditable="true" spellcheck="true">${linkifyHtml(p.body)}</div>
-          </div>`;
-
-        renderChipField('toChips', toList, 'Type email + Enter (supports multiple)', updateSendButtonState);
-        renderChipField('ccChips', ccList, 'Add Cc + Enter');
-        renderChipField('bccChips', bccList, 'Add Bcc + Enter');
-        document.getElementById('toggleCcBtn').onclick = () => {
-          showCc = !showCc;
-          document.getElementById('ccRow').style.display = showCc ? 'flex' : 'none';
-        };
-        document.getElementById('toggleBccBtn').onclick = () => {
-          showBcc = !showBcc;
-          document.getElementById('bccRow').style.display = showBcc ? 'flex' : 'none';
-        };
-      } else {
-        composeBody.innerHTML = `
-          <div class="compose-field">
-            <label>Phone</label>
-            <input type="text" readonly value="${escapeHtml(p.phone)}" style="flex:1;border:none;outline:none;background:transparent;" />
-          </div>
-          <div class="compose-body">
-            <div class="rich-editor" id="richWa" contenteditable="true" spellcheck="true">${linkifyHtml(p.whatsappPitch)}</div>
-          </div>`;
-      }
-
-      // Open links on click inside rich-editor without blocking text editing
-      const ed = document.getElementById(activeTab === 'email' ? 'richBody' : 'richWa');
-      if (ed) {
-        ed.addEventListener('click', (e) => {
-          if (e.target.tagName === 'A' && e.target.href) {
-            e.preventDefault();
-            window.open(e.target.href, '_blank', 'noopener');
-          }
-        });
-      }
-
-      renderAttachments();
-      updateSendButtonState();
-
-      document.getElementById('copyEmailBtn').onclick = () => copyText(p.emailClean || p.emailRaw, 'Email');
-      document.getElementById('copyPhoneBtn').onclick = () => copyText(p.phone, 'Phone');
-      document.getElementById('tabEmail').onclick = () => { activeTab = 'email'; renderView(); };
-      document.getElementById('tabWa').onclick = () => { activeTab = 'wa'; renderView(); };
-
-      // Bottom Toolbar Buttons
-      document.getElementById('attachBtn').onclick = () => document.getElementById('attachFileInput').click();
-      document.getElementById('boldBtn').onclick = () => {
-        if (ed) ed.focus();
-        document.execCommand('bold', false, null);
-      };
-      document.getElementById('linkBtn').onclick = () => {
-        if (!ed) return;
-        const sel = window.getSelection();
-        const url = prompt('Enter URL (e.g. https://yourportfolio.com):', 'https://');
-        if (!url || !url.startsWith('http')) return;
-        ed.focus();
-        if (sel && sel.toString().trim()) {
-          document.execCommand('createLink', false, url);
-        } else {
-          document.execCommand('insertHTML', false, `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a>`);
-        }
-      };
-
-      document.getElementById('prevBtn').onclick = () => {
-        if (currentIdx > 0) {
-          currentIdx--;
-          initProspectComposeState();
-          renderView();
-        }
-      };
-      document.getElementById('nextBtn').onclick = () => {
-        if (currentIdx < queue.length - 1) {
-          currentIdx++;
-          initProspectComposeState();
-          renderView();
-        }
-      };
-      document.getElementById('dontSendBtn').onclick = () => handleDontSend(p);
-      document.getElementById('draftBtn').onclick = () => handleDraft(p);
-      document.getElementById('sendBtn').onclick = () => {
-        if (activeTab === 'wa') {
-          const waText = document.getElementById('richWa')?.innerText ?? p.whatsappPitch;
-          copyText(waText, 'WhatsApp Pitch');
-        } else {
-          handleSend(p);
-        }
-      };
-    }
-
-    document.getElementById('attachFileInput').onchange = async (e) => {
-      const files = Array.from(e.target.files || []);
-      for (const file of files) {
-        const b64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-          reader.readAsDataURL(file);
-        });
-        attachments.push({ filename: file.name, content: b64 });
-      }
-      e.target.value = '';
-      renderAttachments();
-      showToast(`Attached ${files.length} file(s)`);
-    };
-
-    async function handleDontSend(p) {
-      await fetch('/api/skip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ key: p.key, name: p.name, mode: activeOutreachMode }),
-      });
-      p.historyStatus = 'dont_send';
-      showToast(`Marked "Don't send" for ${p.name}`);
-      advance();
-    }
-
-    async function handleDraft(p) {
-      const subject = (document.getElementById('editSubject')?.value ?? p.subject).trim();
-      const ed = document.getElementById('richBody');
-      const body = (ed ? ed.innerText : p.body).trim();
-      const htmlBody = ed ? ed.innerHTML : '';
-      p.emailClean = toList.join(', ');
-      p.subject = subject;
-      p.body = body;
-
-      const btn = document.getElementById('draftBtn');
-      btn.disabled = true;
-      btn.textContent = 'Saving...';
-      const res = await fetch('/api/draft', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          key: p.key, name: p.name, to: toList, cc: ccList, bcc: bccList,
-          subject, body, htmlBody, attachments,
-          mode: activeOutreachMode,
-          attachResume: activeOutreachMode === 'jobs' && attachResumeAll,
-        }),
-      });
-      const data = await res.json();
-      btn.disabled = false;
-      btn.textContent = 'Draft';
-      if (!res.ok) {
-        return showToast(`Error: ${data.error}`, 4000);
-      }
-      p.historyStatus = 'draft';
-      showToast(data.message || `Saved draft for ${p.name}`);
-      advance();
-    }
-
-    async function handleSend(p) {
-      if (!toList.length) {
-        return showToast('Add at least one recipient email in "To" or click "Don\'t send".');
-      }
-      const subject = (document.getElementById('editSubject')?.value ?? p.subject).trim();
-      const ed = document.getElementById('richBody');
-      const body = (ed ? ed.innerText : p.body).trim();
-      const htmlBody = ed ? ed.innerHTML : '';
-
-      const btn = document.getElementById('sendBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending...';
-      const res = await fetch('/api/send', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          key: p.key, name: p.name,
-          to: toList, cc: ccList, bcc: bccList,
-          subject, body, htmlBody, attachments,
-          mode: activeOutreachMode,
-          attachResume: activeOutreachMode === 'jobs' && attachResumeAll,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.bouncedEmail) {
-          p.emailVerifyStatus = 'invalid';
-          rebuildQueue();
-        } else {
-          updateSendButtonState();
-        }
-        return showToast(`Error: ${data.error}`, 4000);
-      }
-      p.historyStatus = data.dryRun ? 'dry_run_sent' : 'sent';
-      showToast(data.message);
-      advance();
-    }
-
-    function advance() {
-      currentIdx++;
-      initProspectComposeState();
-      renderStats();
-      renderView();
-    }
-
-    document.getElementById('modeClientsBtn').onclick = () => setOutreachMode('clients');
-    document.getElementById('modeJobsBtn').onclick = () => setOutreachMode('jobs');
-    document.getElementById('modeApplyJobsBtn').onclick = () => setOutreachMode('apply-jobs');
-    document.getElementById('attachResumeChk').onchange = (e) => {
-      attachResumeAll = e.target.checked;
-      renderAttachments();
-    };
-    document.getElementById('uploadResumeBtn').onclick = () => document.getElementById('resumePdfInput').click();
-    document.getElementById('resumePdfInput').onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
-      let bin = '';
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      const contentBase64 = btoa(bin);
-      const res = await fetch('/api/resume', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contentBase64 }),
-      });
-      const data = await res.json();
-      e.target.value = '';
-      if (!res.ok) return showToast(`Error: ${data.error}`, 4000);
-      await loadResumeInfo();
-      showToast(`Saved resume as ${data.filename}`);
-    };
-
     document.getElementById('fileSelect').onchange = (e) => {
       currentFile = e.target.value;
-      loadProspects(currentFile);
+      loadJobs(currentFile);
     };
-    document.getElementById('viewFilter').onchange = () => rebuildQueue();
     document.getElementById('refreshFilesBtn').onclick = () => loadFiles(true);
 
     const modal = document.getElementById('settingsModal');
-    const passEl = document.getElementById('cfgPass');
-    passEl.addEventListener('focus', () => {
-      if (passEl.dataset.isMask === '1') passEl.select();
-    });
-    passEl.addEventListener('input', () => {
-      passEl.dataset.isMask = '0';
-    });
-
     document.getElementById('settingsBtn').onclick = () => {
-      document.getElementById('cfgDir').value = configState.clientDataDir || '';
-      document.getElementById('cfgName').value = configState.senderName || '';
-      document.getElementById('cfgUser').value = configState.smtpUser || '';
-      if (configState.hasPass) {
-        passEl.value = '****************';
-        passEl.dataset.isMask = '1';
-        passEl.placeholder = 'Saved (leave blank to keep existing)';
-      } else {
-        passEl.value = '';
-        passEl.dataset.isMask = '0';
-        passEl.placeholder = 'xxxx xxxx xxxx xxxx';
-      }
-      document.getElementById('cfgDryRun').checked = Boolean(configState.dryRun);
-      document.getElementById('cfgPlainTextOnly').checked = configState.plainTextOnly !== false;
-      document.getElementById('cfgMinDelay').value = configState.minDelaySec ?? 45;
-      document.getElementById('cfgMaxDelay').value = configState.maxDelaySec ?? 90;
-      document.getElementById('cfgDailyCap').value = configState.dailyCap ?? 30;
-      document.getElementById('cfgHideNoEmail').checked = Boolean(configState.hideNoEmail);
-      document.getElementById('cfgHideNoPhone').checked = Boolean(configState.hideNoPhone);
-      document.getElementById('cfgHideInvalidEmail').checked = Boolean(configState.hideInvalidEmail);
+      document.getElementById('cfgDir').value = configState.jobLinksDir || '';
       modal.classList.add('open');
     };
     document.getElementById('closeSettingsBtn').onclick = () => modal.classList.remove('open');
     document.getElementById('saveSettingsBtn').onclick = async () => {
-      const smtpPass = passEl.dataset.isMask === '1' ? '' : passEl.value.trim();
-      const hideNoEmail = document.getElementById('cfgHideNoEmail').checked;
-      const hideNoPhone = document.getElementById('cfgHideNoPhone').checked;
-      const hideInvalidEmail = document.getElementById('cfgHideInvalidEmail').checked;
-      localStorage.setItem('outreach_hideNoEmail', hideNoEmail ? '1' : '0');
-      localStorage.setItem('outreach_hideNoPhone', hideNoPhone ? '1' : '0');
-      localStorage.setItem('outreach_hideInvalidEmail', hideInvalidEmail ? '1' : '0');
-      const minDelaySec = Math.max(0, Number(document.getElementById('cfgMinDelay').value) || 0);
-      const maxDelaySec = Math.max(minDelaySec, Number(document.getElementById('cfgMaxDelay').value) || 0);
-      const dailyCap = Math.max(0, Number(document.getElementById('cfgDailyCap').value) || 0);
       await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientDataDir: document.getElementById('cfgDir').value.trim(),
-          senderName: document.getElementById('cfgName').value.trim(),
-          smtpUser: document.getElementById('cfgUser').value.trim(),
-          smtpPass,
-          dryRun: document.getElementById('cfgDryRun').checked,
-          plainTextOnly: document.getElementById('cfgPlainTextOnly').checked,
-          minDelaySec,
-          maxDelaySec,
-          dailyCap,
-          hideNoEmail,
-          hideNoPhone,
-          hideInvalidEmail,
-        }),
+        body: JSON.stringify({ jobLinksDir: document.getElementById('cfgDir').value.trim() }),
       });
       modal.classList.remove('open');
       await loadConfig();
-      configState.hideNoEmail = hideNoEmail;
-      configState.hideNoPhone = hideNoPhone;
-      configState.hideInvalidEmail = hideInvalidEmail;
-      rebuildQueue();
-      showToast('Settings saved');
-    };
-
-    document.getElementById('verifyAllBtn').onclick = async () => {
-      const targets = allProspects.filter((p) => parseEmailList(p.emailClean).length && p.emailVerifyStatus !== 'valid' && p.emailVerifyStatus !== 'invalid');
-      if (!targets.length) {
-        rebuildQueue();
-        return showToast('All emails in this CSV are already verified.');
-      }
-      const btn = document.getElementById('verifyAllBtn');
-      btn.disabled = true;
-      let validCnt = 0;
-      let invalidCnt = 0;
-      for (let i = 0; i < targets.length; i++) {
-        const p = targets[i];
-        btn.textContent = `${i + 1}/${targets.length}`;
-        const emails = parseEmailList(p.emailClean);
-        try {
-          const res = await fetch('/api/verify-email', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: emails[0], mode: activeOutreachMode }),
-          });
-          const data = await res.json();
-          const r = data.results?.[0];
-          if (r) {
-            p.emailVerifyStatus = r.status;
-            if (r.status === 'invalid') invalidCnt++;
-            else if (r.status === 'valid') validCnt++;
-          }
-        } catch {}
-      }
-      btn.disabled = false;
-      btn.textContent = 'Verify Emails';
-      rebuildQueue();
-      showToast(`Verified ${targets.length}: ${validCnt} valid, ${invalidCnt} invalid (550)`, 4000);
-    };
-
-    const autoSendModal = document.getElementById('autoSendModal');
-    const autoSendReadChk = document.getElementById('autoSendReadChk');
-    const startAutoSendBtn = document.getElementById('startAutoSendBtn');
-    const closeAutoSendBtn = document.getElementById('closeAutoSendBtn');
-    const autoSendProgressEl = document.getElementById('autoSendProgress');
-    let autoSendQueue = [];
-    let autoSendRunning = false;
-    let autoSendAbort = false;
-
-    function getAutoSendTargets() {
-      const skippedNoEmail = [];
-      const skippedBySettings = [];
-      const alreadyDone = [];
-      const ready = [];
-      for (const p of allProspects) {
-        if (p.historyStatus) {
-          alreadyDone.push(p);
-          continue;
-        }
-        const emails = parseEmailList(p.emailClean);
-        if (!emails.length) {
-          skippedNoEmail.push(p);
-          continue;
-        }
-        if (configState.hideNoPhone && (!p.phone || p.phone.toLowerCase() === 'not listed')) {
-          skippedBySettings.push(p);
-          continue;
-        }
-        if (p.emailVerifyStatus === 'invalid' || p.mxStatus === 'Dead MX') {
-          skippedBySettings.push(p);
-          continue;
-        }
-        ready.push(p);
-      }
-      return { ready, skippedNoEmail, skippedBySettings, alreadyDone };
-    }
-
-    autoSendReadChk.onchange = () => {
-      startAutoSendBtn.disabled = !autoSendReadChk.checked || autoSendRunning;
-    };
-
-    closeAutoSendBtn.onclick = () => {
-      if (autoSendRunning) {
-        autoSendAbort = true;
-        closeAutoSendBtn.textContent = 'Stopping...';
-        closeAutoSendBtn.disabled = true;
-        return;
-      }
-      autoSendModal.classList.remove('open');
-    };
-
-    document.getElementById('autoSendAllBtn').onclick = async () => {
-      if (!allProspects.length) return showToast('No CSV loaded.');
-      await loadConfig();
-      const { ready, skippedNoEmail, skippedBySettings, alreadyDone } = getAutoSendTargets();
-      if (!ready.length) {
-        return showToast(`Nothing to send (${skippedNoEmail.length} without email, ${alreadyDone.length} already handled).`, 3500);
-      }
-      const dailyCap = Number(configState.dailyCap) || 0;
-      const sentToday = Number(configState.sentToday) || 0;
-      const isLive = !configState.dryRun;
-      let cappedQueue = ready;
-      let capNote = '';
-      if (isLive && dailyCap > 0) {
-        const remaining = Math.max(0, dailyCap - sentToday);
-        if (remaining === 0) {
-          return showToast(`Daily cap reached (${sentToday}/${dailyCap} live emails sent today).`, 4500);
-        }
-        if (ready.length > remaining) {
-          cappedQueue = ready.slice(0, remaining);
-          capNote = `<br><b>Daily cap:</b> ${sentToday}/${dailyCap} sent today (capping batch to ${remaining})`;
-        } else {
-          capNote = `<br><b>Daily cap:</b> ${sentToday}/${dailyCap} sent today`;
-        }
-      }
-      const minD = Number(configState.minDelaySec) || 0;
-      const maxD = Math.max(minD, Number(configState.maxDelaySec) || 0);
-      const delayNote = (isLive && maxD > 0) ? `<br><b>Send pacing:</b> ${minD}–${maxD}s random delay between emails` : '';
-      const formatNote = configState.plainTextOnly !== false ? 'Plain-Text Only' : 'HTML + Plain-Text';
-
-      autoSendQueue = cappedQueue;
-      autoSendRunning = false;
-      autoSendAbort = false;
-      autoSendReadChk.checked = false;
-      autoSendReadChk.disabled = false;
-      document.getElementById('autoSendConfirmRow').style.display = 'flex';
-      autoSendProgressEl.style.display = 'none';
-      autoSendProgressEl.textContent = '';
-      startAutoSendBtn.disabled = true;
-      startAutoSendBtn.style.display = 'inline-block';
-      startAutoSendBtn.textContent = `Send All (${cappedQueue.length})`;
-      closeAutoSendBtn.textContent = 'Cancel';
-      closeAutoSendBtn.disabled = false;
-
-      const modeLabel = configState.dryRun ? 'DRY RUN (no real emails)' : `LIVE SMTP (${formatNote})`;
-      const resumeNote = (activeOutreachMode === 'jobs' && attachResumeAll && resumeInfo.exists)
-        ? `<br><b>Resume attached:</b> ${escapeHtml(resumeInfo.filename)}`
-        : '';
-      const hideNotes = [];
-      if (configState.hideNoEmail || skippedNoEmail.length) hideNotes.push(`${skippedNoEmail.length} skipped (no email)`);
-      if (configState.hideNoPhone && skippedBySettings.length) hideNotes.push(`${skippedBySettings.length} skipped (no phone setting)`);
-      if (alreadyDone.length) hideNotes.push(`${alreadyDone.length} already sent/draft/skipped`);
-
-      document.getElementById('autoSendSummary').innerHTML = `
-        <b>Mode:</b> ${modeLabel}<br>
-        <b>Ready to send:</b> ${cappedQueue.length} unsent email(s)${capNote}${delayNote}${resumeNote}<br>
-        <b>Skipped:</b> ${hideNotes.join(' · ') || '0'}
-        <div style="margin-top:8px;color:#b45309;font-weight:600;">Are you sure you want to send ${cappedQueue.length} email(s), and have you read them?</div>
-      `;
-      autoSendModal.classList.add('open');
-    };
-
-    startAutoSendBtn.onclick = async () => {
-      if (!autoSendReadChk.checked || !autoSendQueue.length) return;
-      autoSendRunning = true;
-      autoSendAbort = false;
-      startAutoSendBtn.disabled = true;
-      autoSendReadChk.disabled = true;
-      closeAutoSendBtn.textContent = 'Stop';
-      autoSendProgressEl.style.display = 'block';
-
-      let sentCount = 0;
-      let failCount = 0;
-      for (let i = 0; i < autoSendQueue.length; i++) {
-        if (autoSendAbort) break;
-        const p = autoSendQueue[i];
-        const emails = parseEmailList(p.emailClean);
-        autoSendProgressEl.textContent = `Sending ${i + 1} / ${autoSendQueue.length}: ${p.name} (${emails.join(', ')})...`;
-        try {
-          const res = await fetch('/api/send', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              key: p.key,
-              name: p.name,
-              to: emails,
-              cc: [],
-              bcc: [],
-              subject: p.subject,
-              body: p.body,
-              htmlBody: '',
-              attachments: [],
-              mode: activeOutreachMode,
-              attachResume: activeOutreachMode === 'jobs' && attachResumeAll,
-            }),
-          });
-          const data = await res.json();
-          if (res.ok) {
-            p.historyStatus = data.dryRun ? 'dry_run_sent' : 'sent';
-            sentCount++;
-          } else {
-            failCount++;
-            autoSendProgressEl.textContent = `Error on ${p.name}: ${data.error}`;
-          }
-        } catch (err) {
-          failCount++;
-        }
-        if (!autoSendAbort && !configState.dryRun && i < autoSendQueue.length - 1) {
-          const minD = Number(configState.minDelaySec) || 0;
-          const maxD = Math.max(minD, Number(configState.maxDelaySec) || 0);
-          if (maxD > 0) {
-            const waitSec = Math.floor(minD + Math.random() * (maxD - minD + 1));
-            for (let s = waitSec; s > 0 && !autoSendAbort; s--) {
-              autoSendProgressEl.textContent = `Sent ${i + 1} / ${autoSendQueue.length}. Waiting ${s}s before next send (deliverability pacing)...`;
-              await new Promise((r) => setTimeout(r, 1000));
-            }
-          }
-        }
-      }
-
-      autoSendRunning = false;
-      rebuildQueue();
-      autoSendModal.classList.remove('open');
-      const abortedTxt = autoSendAbort ? ' (stopped early)' : '';
-      showToast(`Auto-send finished${abortedTxt}: ${sentCount} sent, ${failCount} failed.`, 4500);
+      await loadFiles(false);
+      showToast('Folder saved');
     };
 
     const consoleDrawer = document.getElementById('consoleDrawer');
@@ -1945,9 +730,7 @@
             appendConsoleEntry(JSON.parse(ev.data));
           } catch {}
         };
-        es.onerror = () => {
-          // EventSource auto-reconnects; no spam needed
-        };
+        es.onerror = () => {};
       } catch {}
     }
 
